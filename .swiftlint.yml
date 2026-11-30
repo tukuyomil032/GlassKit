@@ -1,0 +1,14 @@
+included:
+  - Sources
+  - Tests
+  - Playground/Sources
+
+excluded:
+  - .build
+
+disabled_rules:
+  - trailing_comma
+
+line_length:
+  warning: 120
+  error: 200

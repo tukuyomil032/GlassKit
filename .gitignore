@@ -1,0 +1,24 @@
+# Every build output, cache
+.build/
+
+# SwiftPM / Xcode local state
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+.DS_Store
+
+# Per-file compiler outputs that an editor's SourceKit-LSP can drop next to the
+# package when it type-checks files outside a SwiftPM build. Never source
+/*.dia
+/*-[0-9].d
+
+
+# secrets
+*.env
+*.env.example
+*.env.local
+
+## agent skills and lockfiles
+.agents/skills/**/*
+.claude/skills/**/*
+skills-lock.json

@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+valid_version() {
+  local version=${1#v}
+  [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.[1-9][0-9]*)?$ ]] \
+    || fail "invalid semantic version: $1"
+  printf '%s\n' "$version"
+}
+
+version_file() {
+  local config=$1 configured root resolved
+  [[ -f $config ]] || fail "configuration file not found: $config"
+  configured=$(jq -er '
+    .versionFiles
+    | if type == "array" and length == 1 then .[0] else error("expected one version file") end
+    | select(.kind == "text" and .prefix == "" and .suffix == "\n")
+    | .path | strings | select(length > 0)
+  ' "$config")
+  case $configured in
+    /*) fail "version path must be repository-relative: $configured" ;;
+    ..|../*|*/..|*/../*) fail "version path must not contain parent traversal: $configured" ;;
+  esac
+  [[ $configured != *$'\n'* && $configured != *$'\r'* ]] \
+    || fail "version path must not contain line breaks"
+
+  root=$(git rev-parse --show-toplevel 2>/dev/null) \
+    || fail "run intelirelease from inside a git repository"
+  root=$(cd "$root" && pwd -P)
+  resolved=$(realpath "$root/$configured") \
+    || fail "version file does not exist: $configured"
+  case $resolved in
+    "$root"/*) ;;
+    *) fail "resolved version path is outside the repository root: $configured" ;;
+  esac
+  printf '%s\n' "$resolved"
+}
+
+read_version() {
+  local config=$1 path value line_count
+  path=$(version_file "$config")
+  [[ -f $path ]] || fail "version file not found: $path"
+  line_count=$(awk 'END { print NR }' "$path")
+  [[ $line_count == 1 ]] || fail "version file must contain exactly one line: $path"
+  value=$(<"$path")
+  valid_version "$value"
+}
+
+compare_component() {
+  local left=$1 right=$2
+  if ((${#left} > ${#right})); then
+    printf '1\n'
+  elif ((${#left} < ${#right})); then
+    printf '%s\n' '-1'
+  elif [[ $left > $right ]]; then
+    printf '1\n'
+  elif [[ $left < $right ]]; then
+    printf '%s\n' '-1'
+  else
+    printf '0\n'
+  fi
+}
+
+compare_version() {
+  local left=$1 right=$2 left_core right_core left_beta right_beta index result
+  left=$(valid_version "$left")
+  right=$(valid_version "$right")
+  left_core=${left%%-beta.*}
+  right_core=${right%%-beta.*}
+  IFS=. read -r -a left_parts <<< "$left_core"
+  IFS=. read -r -a right_parts <<< "$right_core"
+  for index in 0 1 2; do
+    result=$(compare_component "${left_parts[$index]}" "${right_parts[$index]}")
+    [[ $result == 0 ]] || { printf '%s\n' "$result"; return; }
+  done
+  if [[ $left == *-beta.* && $right != *-beta.* ]]; then
+    printf '%s\n' '-1'
+  elif [[ $left != *-beta.* && $right == *-beta.* ]]; then
+    printf '1\n'
+  elif [[ $left == *-beta.* && $right == *-beta.* ]]; then
+    left_beta=${left##*-beta.}
+    right_beta=${right##*-beta.}
+    compare_component "$left_beta" "$right_beta"
+  else
+    printf '0\n'
+  fi
+}
+
+command=${1:-}
+[[ -n $command ]] || fail "expected read-version or prepare"
+shift
+
+case $command in
+  read-version)
+    [[ $# == 1 ]] || fail "usage: intelirelease read-version <config>"
+    read_version "$1"
+    ;;
+  prepare)
+    [[ $# == 2 ]] || fail "usage: intelirelease prepare <version> <config>"
+    requested=$(valid_version "$1")
+    config=$2
+    current=$(read_version "$config")
+    [[ $(compare_version "$requested" "$current") == 1 ]] \
+      || fail "new version must be greater than current version $current"
+    path=$(version_file "$config")
+    printf '%s\n' "$requested" > "$path"
+    ;;
+  *)
+    fail "unknown command: $command"
+    ;;
+esac

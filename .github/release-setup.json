@@ -1,0 +1,20 @@
+{
+  "versionFiles": [
+    {
+      "path": "VERSION",
+      "kind": "text",
+      "prefix": "",
+      "suffix": "\n"
+    }
+  ],
+  "releaseBranch": "main",
+  "trigger": "tag",
+  "publishMode": "auto",
+  "channelMode": "stable",
+  "scriptLanguage": "bash",
+  "changelogPolicy": "preserve",
+  "setup": {
+    "scope": "local",
+    "delivery": "local"
+  }
+}

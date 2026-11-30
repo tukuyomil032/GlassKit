@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  workflow_call:
+  push:
+    branches:
+      - '**'
+    paths:
+      - Package.swift
+      - Sources/**
+      - Tests/**
+      - Playground/**
+      - build.sh
+      - run.sh
+      - .swift-format
+      - .swiftlint.yml
+      - .github/workflows/ci.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  XCODE_APP: /Applications/Xcode_26.3.app
+  SWIFTLINT_VERSION: 0.65.1
+  SWIFTLINT_SHA256: c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
+
+jobs:
+  lint:
+    name: SwiftLint
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
+      - name: Install SwiftLint
+        run: |
+          dir="$RUNNER_TEMP/swiftlint"
+          mkdir -p "$dir"
+          curl -fsSL -o "$dir/swiftlint.zip" \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+          echo "$SWIFTLINT_SHA256  $dir/swiftlint.zip" | shasum -a 256 -c -
+          unzip -q "$dir/swiftlint.zip" -d "$dir"
+          echo "$dir" >> "$GITHUB_PATH"
+      - name: Run SwiftLint
+        run: |
+          swiftlint version
+          swiftlint lint --quiet --reporter github-actions-logging Sources Tests Playground/Sources
+
+  format:
+    name: swift-format
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
+      - name: Check Swift formatting
+        run: |
+          xcrun swift-format --version
+          git ls-files -z -- Package.swift Playground/Package.swift Sources Tests Playground/Sources \
+            | xargs -0 xcrun swift-format lint --strict --parallel --configuration .swift-format
+
+  build-check:
+    name: Build Check
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
+      - name: Build package
+        run: ./build.sh
+
+  test:
+    name: Test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
+      - name: Run package tests
+        run: swift test
