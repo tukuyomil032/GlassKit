@@ -5,9 +5,11 @@ import SwiftUI
 
 /// Who melts neighboring glass together and tears it apart.
 public enum GlassMeltStyle: String, Sendable, CaseIterable {
-    /// Uses GlassEffectContainer and glassEffectID when Liquid Glass rendering is active.
+    /// Uses GlassEffectContainer and glassEffectID when Liquid Glass rendering
+    /// is active; nothing melts on macOS 15.
     case system
     /// Uses GlassKit's own metaball mask, with its neck, tear and overshoot.
+    /// It works on macOS 15 too.
     case custom
 }
 
@@ -40,6 +42,7 @@ public struct GlassLiquidBar: View {
     let height: CGFloat
 
     @Environment(\.glassMeltStyle) private var meltStyle
+    @Environment(\.glassHaptics) private var haptics
     @Environment(\.glassPressStyle) private var pressStyle
     @Environment(\.glassAppearance) private var appearance
     @Namespace private var namespace
@@ -65,6 +68,12 @@ public struct GlassLiquidBar: View {
                     GlassLiquidCanvas(groups: groups, universe: universe, height: height, pressStyle: pressStyle)
                 }
             }
+            // A drag hovering onto a group holds it toward the pointer.
+            .environment(\.glassScriptedPress, GlassBarDrag.shared.magnet ?? scripted)
+            // A tap as a dragged button catches on a group (the magnet).
+            .onChange(of: GlassBarDrag.shared.magnet != nil) { _, caught in
+                if caught { GlassHaptics.tap("magnet", enabled: haptics) }
+            }
             .animation(motion.liquid, value: layoutKey)
             // The whole bar blurs while the set of buttons changes (iOS's
             // screen switch). Not while customizing: there only the dropped
@@ -77,12 +86,25 @@ public struct GlassLiquidBar: View {
                 }
             }
             .modifier(GlassBarDrop())
+            // Lifts while customized, outside the drop target so the pointer
+            // and the buttons' frames scale together.
+            .scaleEffect(GlassLiquidBarLayout.lift(editing: editing != nil, animates: motion.morph != nil))
+            .animation(motion.morph, value: editing != nil)
         }
     }
 
     @State private var blurs = 0
 
     @Environment(\.glassBarEditing) private var editing
+    @Environment(\.glassScriptedPress) private var scripted
+
+    /// A button leaving now is being taken off the bar: customizing, and no
+    /// drag running (while one runs, buttons only regroup around the gap).
+    /// A removal uses the look the button had just before, so the owner
+    /// removes it after the drag has ended (from a palette's drop, say).
+    private var removes: Bool {
+        GlassLiquidBarLayout.dissolves(editing: editing != nil, dragging: GlassBarDrag.shared.id != nil)
+    }
 
     /// Apple's melting: one glass piece per button in a GlassEffectContainer.
     private var systemBar: some View {
@@ -97,7 +119,7 @@ public struct GlassLiquidBar: View {
                         HStack(spacing: 0) {
                             ForEach(group) { slot in
                                 GlassBarSlotButton(slot: slot, height: height)
-                                    .transition(.glassBlur.combined(with: .opacity))
+                                    .transition(removes ? .glassDissolve : .glassBlur.combined(with: .opacity))
                                     .disabled(!slot.isEnabled)
                                     .opacity(slot.isEnabled ? 1 : 0.4)
                                     .help(slot.help)
@@ -109,7 +131,10 @@ public struct GlassLiquidBar: View {
                         // While customizing, buttons are dragged, not pressed.
                         .glassPressSurface(
                             Capsule(), ids: Set(group.map(\.id)), identity: group.first?.id ?? "", in: namespace,
-                            tracksPointer: editing == nil, compact: true)
+                            tracksPointer: editing == nil, compact: true
+                        )
+                        // A lone button taken off goes with its glass.
+                        .transition(removes ? .glassDissolve : .opacity)
                     }
                 }
             }
@@ -211,7 +236,10 @@ private struct GlassLiquidCanvas: View {
             .overlay {
                 if slot.isSpacer, isEditing { GlassBarSpacer(width: slot.width, height: height) }
             }
-            .transition(.opacity.combined(with: .scale(scale: 0.6)))
+            .transition(
+                GlassLiquidBarLayout.dissolves(editing: isEditing, dragging: GlassBarDrag.shared.id != nil)
+                    ? .glassDissolve : .opacity.combined(with: .scale(scale: 0.6))
+            )
             .modifier(GlassBarEditable(slot: slot))
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
@@ -281,6 +309,17 @@ enum GlassLiquidBarLayout {
 
     static func shouldBlur(editing: Bool, dragging: Bool) -> Bool {
         !editing && !dragging
+    }
+
+    /// Whether a button leaving the bar melts away (taken off) rather than
+    /// fading (regrouping under a drag, or the bar's contents changing).
+    static func dissolves(editing: Bool, dragging: Bool) -> Bool {
+        editing && !dragging
+    }
+
+    /// The bar's scale: lifted while customized, unless motion is reduced.
+    static func lift(editing: Bool, animates: Bool) -> CGFloat {
+        editing && animates ? GlassTuning.editLift : 1
     }
 
     static func totalWidth(groups: [[GlassBarSlot]]) -> CGFloat {

@@ -5,7 +5,8 @@ import SwiftUI
 /// How GlassKit draws and moves, set through the environment. The defaults
 /// follow the system; the UI Playground overrides them to compare looks.
 public struct GlassAppearance: Sendable, Equatable {
-    /// Use material-based fallback rendering even when Liquid Glass is available.
+    /// Use material-based fallback rendering, the look on macOS 15, even when
+    /// Liquid Glass is available.
     public var forcesFallback = false
     /// 1 is normal speed; 4 plays every GlassKit animation at a quarter speed.
     public var slowdown: Double = 1

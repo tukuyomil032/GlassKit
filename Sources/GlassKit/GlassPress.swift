@@ -191,7 +191,6 @@ struct GlassPressSurface<S: Shape>: ViewModifier {
         }
         .blendMode(.plusLighter)
     }
-
 }
 
 /// GlassIdentity when there is one.

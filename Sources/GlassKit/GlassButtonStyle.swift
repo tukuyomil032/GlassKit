@@ -4,8 +4,8 @@ import SwiftUI
 
 extension View {
     /// Glass buttons with GlassKit's press motion while Liquid Glass rendering
-    /// is active. They swell, glow and stretch while held, like iOS. Forced
-    /// material fallback rendering uses bordered button styles.
+    /// is active. They swell, glow and stretch while held, like iOS. Fallback
+    /// rendering (macOS 15, or when forced) uses bordered button styles.
     /// With `glassPressStyle` set to `.system`, SwiftUI's own `.glass` styles.
     public func glassButtonStyle(prominent: Bool = false) -> some View {
         modifier(GlassButtonStyleModifier(prominent: prominent))
