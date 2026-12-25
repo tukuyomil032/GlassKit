@@ -20,7 +20,9 @@ private struct GlassButtonStyleModifier: ViewModifier {
     func body(content: Content) -> some View {
         if appearance.usesLiquidGlass, #available(macOS 26, *) {
             if pressStyle != .system {
-                content.buttonStyle(GlassPressButtonStyle(prominent: prominent))
+                content
+                    .buttonStyle(GlassPressButtonStyle(prominent: prominent))
+                    .menuStyle(GlassPressMenuStyle(prominent: prominent))
             } else if prominent {
                 content.buttonStyle(.glassProminent)
             } else {
@@ -36,7 +38,11 @@ private struct GlassButtonStyleModifier: ViewModifier {
 
 /// A glass capsule button drawn by GlassKit, so it can take the press motion.
 /// Sized like SwiftUI's `.glass` buttons for each control size.
-private struct GlassPressButtonStyle: ButtonStyle {
+///
+/// A primitive style, so the press gesture goes around the whole button. Inside
+/// a ButtonStyle's body, a zero-distance drag takes the click on macOS and the
+/// button's action never runs.
+private struct GlassPressButtonStyle: PrimitiveButtonStyle {
     let prominent: Bool
 
     func makeBody(configuration: Configuration) -> some View {
@@ -44,14 +50,24 @@ private struct GlassPressButtonStyle: ButtonStyle {
     }
 }
 
-struct GlassPressButton: View {
-    let configuration: ButtonStyleConfiguration
+/// The same capsule for a Menu, which takes no primitive button style.
+private struct GlassPressMenuStyle: MenuStyle {
     let prominent: Bool
-    @Environment(\.controlSize) private var controlSize
-    @Environment(\.isEnabled) private var isEnabled
 
-    private var padding: EdgeInsets {
-        Self.padding(for: controlSize)
+    func makeBody(configuration: Configuration) -> some View {
+        Menu(configuration)
+            .menuStyle(.button)
+            .modifier(GlassPressCapsule(prominent: prominent))
+    }
+}
+
+struct GlassPressButton: View {
+    let configuration: PrimitiveButtonStyleConfiguration
+    let prominent: Bool
+
+    var body: some View {
+        Button(configuration)
+            .modifier(GlassPressCapsule(prominent: prominent))
     }
 
     static func padding(for controlSize: ControlSize) -> EdgeInsets {
@@ -63,13 +79,33 @@ struct GlassPressButton: View {
         default: EdgeInsets(top: 5, leading: 12, bottom: 5, trailing: 12)
         }
     }
+}
 
-    var body: some View {
+/// Glass and the press motion around a whole button or menu.
+private struct GlassPressCapsule: ViewModifier {
+    let prominent: Bool
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(
+                GlassPressLabelStyle(prominent: prominent, padding: GlassPressButton.padding(for: controlSize))
+            )
+            .glassPressSurface(Capsule(), tint: prominent ? .accentColor : nil, tracksPointer: isEnabled)
+            .opacity(isEnabled ? 1 : 0.45)
+    }
+}
+
+/// The label alone: the glass and the press motion are drawn around the button.
+private struct GlassPressLabelStyle: ButtonStyle {
+    let prominent: Bool
+    let padding: EdgeInsets
+
+    func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(prominent ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
             .padding(padding)
             .contentShape(Capsule())
-            .glassPressSurface(Capsule(), tint: prominent ? .accentColor : nil, tracksPointer: isEnabled)
-            .opacity(isEnabled ? 1 : 0.45)
     }
 }
