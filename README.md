@@ -4,6 +4,10 @@
 
 **Liquid Glass controls and motion for SwiftUI on macOS 15+.**
 
+![A GlassLiquidBar: buttons are pressed and pulled, the bar flows into a search field, and a group splits and melts back](assets/glasskit-loop.webp)
+
+https://github.com/user-attachments/assets/dcf512b9-e1db-4a16-83a3-2637a312816f
+
 [English](README.md) · [日本語](README.ja.md)
 
 GlassKit is a reusable Swift package for building native macOS interfaces with glass surfaces, expressive controls, and fluid motion.
