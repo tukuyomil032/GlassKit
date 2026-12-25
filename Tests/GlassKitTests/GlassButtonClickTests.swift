@@ -7,9 +7,11 @@ import Testing
 @testable import GlassKit
 
 /// Clicks buttons in a real window with mouse events, so a press gesture that
-/// keeps the click from the button fails here.
+/// keeps the click from the button fails here. Only with Liquid Glass: on
+/// macOS 15 these are SwiftUI's bordered buttons, which AppKit tracks in a loop
+/// that never sees events sent straight to the window.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .enabled(if: GlassAppearance().usesLiquidGlass))
 struct GlassButtonClickTests {
     @Test(arguments: GlassPressStyle.allCases, [false, true])
     func clickRunsTheAction(style: GlassPressStyle, prominent: Bool) async {
