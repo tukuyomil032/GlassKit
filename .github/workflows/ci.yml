@@ -62,7 +62,7 @@ jobs:
       - name: Check Swift formatting
         run: |
           xcrun swift-format --version
-          git ls-files -z -- Package.swift Playground/Package.swift Sources Tests Playground/Sources Playground/Tests \
+          git ls-files -z -- '*.swift' \
             | xargs -0 xcrun swift-format lint --strict --parallel --configuration .swift-format
 
   build-check:
