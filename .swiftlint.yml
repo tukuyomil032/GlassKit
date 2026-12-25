@@ -2,12 +2,16 @@ included:
   - Sources
   - Tests
   - Playground/Sources
+  - Playground/Tests
 
 excluded:
   - .build
 
 disabled_rules:
   - trailing_comma
+
+identifier_name:
+  excluded: [en, ja, id, op]
 
 line_length:
   warning: 120
