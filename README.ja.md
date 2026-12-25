@@ -4,6 +4,10 @@
 
 **macOS 15以降のSwiftUI向けLiquid Glassコンポーネントとアニメーション。**
 
+![GlassLiquidBarの動き。ボタンを押して引っ張り、バーが検索欄へ変わり、グループが分かれてまたくっつく](assets/glasskit-loop.webp)
+
+https://github.com/user-attachments/assets/dcf512b9-e1db-4a16-83a3-2637a312816f
+
 [English](README.md) · [日本語](README.ja.md)
 
 GlassKitは、ガラス面や操作コンポーネント、滑らかな動きを備えたmacOSアプリを構築するためのSwift Packageです。
