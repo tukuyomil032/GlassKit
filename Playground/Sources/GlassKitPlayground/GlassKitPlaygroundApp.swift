@@ -5,10 +5,9 @@ import SwiftUI
 @main
 struct GlassKitPlaygroundApp: App {
     var body: some Scene {
-        WindowGroup("GlassKit Playground") {
-            PlaygroundWindow()
+        Window("GlassKit Playground", id: "playground") {
+            PlaygroundWindow(options: PlaygroundOptions(arguments: CommandLine.arguments))
         }
-        .defaultSize(width: 1360, height: 840)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1080, height: 760)
     }
 }

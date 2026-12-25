@@ -1,32 +1,35 @@
 # GlassKit Playground
 
-GlassKit Playground is a native macOS app for exploring the package's SwiftUI components in complete app screens. It opens on a plugin library mockup, with file browser and document editor mockups alongside individual component previews.
-
-## Requirements
-
-- macOS 26 or later
-- Swift 6.2 or later
-- Xcode 26 or later
+A macOS app that shows each GlassKit part on its own over a colorful backdrop, in English and Japanese. It is a package of its own that depends on the GlassKit in this checkout through `.package(path: "..")`.
 
 ## Build and run
 
-From the repository root, run:
+Needs macOS 15 or later and Xcode 26 or later. From the repository root:
 
 ```sh
-./build.sh
 ./run.sh
 ```
 
-The app bundle is created at `.build/GlassKit Playground.app`. `run.sh` builds the package and opens that bundle.
+This builds in release mode, assembles `.build/GlassKit Playground.app`, and opens it. `./build.sh` only builds it.
 
-## Controls
+Arguments choose what it opens with, which helps with screenshots and recordings:
 
-Rendering, appearance, Reduce Motion, animation speed, and Inspector visibility live in the window's upper-right toolbar. The Inspector changes the selected mockup or component immediately. For example, the plugin library preview combines search, segmented navigation, category and sort menus, glass surfaces, and install buttons. The file browser and document editor mockups use GlassKit bars, fields, pickers, buttons, and surfaces in context.
+```sh
+./run.sh --part tearOff --language ja --light --fallback --autoplay 2
+```
 
-These controls update GlassKit's actual environment values and sample bindings. GlassKit's material fallback does not expose independent substrate, sheen, or specular values, so the Inspector does not show controls for them.
+| Argument | Meaning |
+| --- | --- |
+| `--part <name>` | A case of `PlaygroundPart`, such as `glassMotion` or `breadcrumbs` |
+| `--language en\|ja` | The language for this run only |
+| `--light` | Light appearance |
+| `--fallback` | The macOS 15 look |
+| `--autoplay <count>` | Plays the part's motion that many times (Glass Motion, Tear-Off Button, Breadcrumbs) |
 
-## Add a custom sample
+## Add a part
 
-Edit `Sources/GlassKitPlayground/Samples/CustomSample.swift` and build again with `./run.sh`. The Playground does not evaluate arbitrary source or include an in-app code editor; your sample is compiled as normal Swift code against the local GlassKit package.
+1. Add a case to `PlaygroundPart` with its symbol.
+2. Add its view in `Samples/` and show it in `PlaygroundSample` (`PlaygroundWindow.swift`).
+3. Add `part.<name>` and its other strings to both `en.lproj` and `ja.lproj`.
 
-To add another navigation page, add its case to `PlaygroundPage` in `PlaygroundState.swift`, route it from `PreviewCanvas.swift`, and add any matching controls to `InspectorPanel.swift`.
+`swift test --package-path Playground` fails when a string is missing from either language or is no longer used.
