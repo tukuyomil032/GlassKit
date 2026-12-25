@@ -2,9 +2,8 @@
 
 import SwiftUI
 
-/// Draws Liquid Glass when available and not forced to fallback. Forced
-/// fallback rendering uses material styling. Every GlassKit part draws glass
-/// through this modifier.
+/// Draws Liquid Glass when available and not forced to fallback, and material
+/// styling otherwise. Every GlassKit part draws glass through this modifier.
 struct GlassSurface<S: Shape>: ViewModifier {
     let shape: S
     var interactive = false
@@ -32,7 +31,8 @@ struct GlassSurface<S: Shape>: ViewModifier {
 }
 
 extension View {
-    /// Puts the view on Liquid Glass, or on material styling when fallback is forced.
+    /// Puts the view on Liquid Glass, or on material styling on macOS 15 or when
+    /// fallback is forced.
     /// `interactive` lets Liquid Glass answer the pointer.
     public func glassSurface<S: Shape>(_ shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
         modifier(GlassSurface(shape: shape, interactive: interactive, tint: tint))

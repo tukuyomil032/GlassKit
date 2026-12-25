@@ -1,8 +1,8 @@
 # GlassKit
 
-![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white) ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white) ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-**Liquid Glass controls and motion for SwiftUI on macOS 26+.**
+**Liquid Glass controls and motion for SwiftUI on macOS 15+.**
 
 [English](README.md) · [日本語](README.ja.md)
 
@@ -13,6 +13,7 @@ GlassKit is a reusable Swift package for building native macOS interfaces with g
 - Glass surfaces, groups, and buttons
 - Customizable `GlassLiquidBar` and `MorphingBar`
 - Segmented pickers, choice buttons, search fields, and text fields
+- `GlassBreadcrumbBar`, `GlassTearOff`, and drop-target dents
 - Rolling number and percent views
 - Shared appearance and motion controls
 
@@ -58,11 +59,11 @@ struct SearchToolbar: View {
 
 ## Requirements
 
-- macOS 26 or later
-- Swift 6.2 or later (Xcode 26 or later)
+- macOS 15 or later. Liquid Glass needs macOS 26; on macOS 15 the same views use a material look.
+- Xcode 26 or later to build, because the sources use the macOS 26 SDK
 
 ## Playground
 
-Run `./run.sh` to build and open the macOS Playground. Explore complete app mockups and individual components, then adjust their live controls in the Inspector. Add a SwiftUI sample in [`Playground/Sources/GlassKitPlayground/Samples/CustomSample.swift`](Playground/Sources/GlassKitPlayground/Samples/CustomSample.swift) and rebuild to try it.
+Run `./run.sh` to build and open the macOS Playground. It shows every part on its own, with switches for appearance, Reduce Motion, the macOS 15 look, speed, and language (English and Japanese). It is a separate package in [`Playground/`](Playground) that uses this checkout of GlassKit, so none of it reaches your app.
 
 MIT License. See [LICENSE](LICENSE).

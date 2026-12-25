@@ -1,20 +1,29 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.0
 // SPDX-License-Identifier: MIT
+//
+// A package of its own, so nothing here reaches apps that use GlassKit. It
+// builds against the GlassKit in this checkout.
 
 import PackageDescription
 
 let package = Package(
     name: "GlassKitPlayground",
-    platforms: [.macOS(.v26)],
+    defaultLocalization: "en",
+    platforms: [.macOS(.v15)],
     dependencies: [
-        .package(path: "..")
+        .package(name: "GlassKit", path: "..")
     ],
     targets: [
         .executableTarget(
             name: "GlassKitPlayground",
-            dependencies: [
-                .product(name: "GlassKit", package: "glasskit")
-            ]
-        )
+            dependencies: ["GlassKit"],
+            resources: [.process("Resources")],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "GlassKitPlaygroundTests",
+            dependencies: ["GlassKitPlayground"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
     ]
 )

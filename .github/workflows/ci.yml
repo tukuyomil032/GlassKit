@@ -49,7 +49,7 @@ jobs:
       - name: Run SwiftLint
         run: |
           swiftlint version
-          swiftlint lint --quiet --reporter github-actions-logging Sources Tests Playground/Sources
+          swiftlint lint --quiet --reporter github-actions-logging Sources Tests Playground/Sources Playground/Tests
 
   format:
     name: swift-format
@@ -62,7 +62,7 @@ jobs:
       - name: Check Swift formatting
         run: |
           xcrun swift-format --version
-          git ls-files -z -- Package.swift Playground/Package.swift Sources Tests Playground/Sources \
+          git ls-files -z -- '*.swift' \
             | xargs -0 xcrun swift-format lint --strict --parallel --configuration .swift-format
 
   build-check:
@@ -73,12 +73,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Select Xcode
         run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
-      - name: Build package
+      - name: Build the Playground app
         run: ./build.sh
 
   test:
-    name: Test
-    runs-on: macos-26
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS 15 draws the fallback look; the macOS 26 SDK still builds it.
+        os: [macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -86,3 +91,5 @@ jobs:
         run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
       - name: Run package tests
         run: swift test
+      - name: Run Playground tests
+        run: swift test --package-path Playground

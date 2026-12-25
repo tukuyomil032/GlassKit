@@ -1,8 +1,8 @@
 # GlassKit
 
-![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white) ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white) ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-**macOS 26以降のSwiftUI向けLiquid Glassコンポーネントとアニメーション。**
+**macOS 15以降のSwiftUI向けLiquid Glassコンポーネントとアニメーション。**
 
 [English](README.md) · [日本語](README.ja.md)
 
@@ -13,6 +13,7 @@ GlassKitは、ガラス面や操作コンポーネント、滑らかな動きを
 - Glass Surface、グループ、ボタン
 - カスタマイズ可能な `GlassLiquidBar` と `MorphingBar`
 - セグメント選択、選択ボタン、検索欄、テキスト欄
+- `GlassBreadcrumbBar`、`GlassTearOff`、ドロップ先のへこみ
 - 数値・パーセント表示のアニメーション
 - 外観と動きを調整する環境設定
 
@@ -58,11 +59,11 @@ struct SearchToolbar: View {
 
 ## 動作環境
 
-- macOS 26以降
-- Swift 6.2以降（Xcode 26以降）
+- macOS 15以降。Liquid GlassはmacOS 26で表示し、macOS 15では同じViewをマテリアルで表示します。
+- ビルドにはXcode 26以降が必要です。ソースがmacOS 26 SDKを使うためです。
 
 ## Playground
 
-`./run.sh` でmacOS版Playgroundをビルドして起動できます。アプリのモック画面や部品ごとのプレビューを操作しながら、Inspectorで値を調整できます。独自のSwiftUIサンプルは [`Playground/Sources/GlassKitPlayground/Samples/CustomSample.swift`](Playground/Sources/GlassKitPlayground/Samples/CustomSample.swift) に追加し、再ビルドして確認してください。
+`./run.sh` でmacOS版Playgroundをビルドして起動できます。部品を1つずつ表示し、外観、視差効果を減らす設定、macOS 15の見た目、速さ、言語（英語と日本語）を切り替えられます。[`Playground/`](Playground) は手元のGlassKitを使う別のパッケージなので、利用するアプリには含まれません。
 
 MIT Licenseで公開しています。詳しくは [LICENSE](LICENSE) を参照してください。
