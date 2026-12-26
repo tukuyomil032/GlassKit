@@ -180,13 +180,13 @@ idを変えずに、ボタンを別のグループへ移します。ガラスが
 
 ほかのLiquid Glassと並べるなら`.system`、macOS 15と26で動きを揃えたいなら`.custom`を選びます。
 
-## 良い例とNG例
+## 良い例と悪い例
 
 ### `universe`にidをすべて書く
 
 `.custom`の描き方と、macOS 15では、`universe`にないボタンの後ろにガラスが描かれません。
 
-| 良い例 | NG例 |
+| 良い例 | 悪い例 |
 | --- | --- |
 | ![2つのボタンの両方にガラスがある](../../images/liquid-bar-universe-good.webp) | ![検索ボタンの後ろにガラスがない](../../images/liquid-bar-universe-bad.webp) |
 
@@ -198,7 +198,7 @@ GlassLiquidBar(groups: [[back], [search]], universe: ["back", "search"])
     .environment(\.glassMeltStyle, .custom)
 ```
 
-NG例:
+悪い例:
 
 <!-- snippet: liquid-bar-universe-bad -->
 ```swift
