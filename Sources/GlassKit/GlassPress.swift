@@ -13,6 +13,7 @@ public enum GlassPressStyle: String, Sendable, CaseIterable {
 }
 
 extension EnvironmentValues {
+    /// How glass inside answers a press. `.spring` unless set.
     @Entry public var glassPressStyle: GlassPressStyle = .spring
 }
 

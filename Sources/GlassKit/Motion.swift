@@ -10,6 +10,7 @@ public enum Motion {
     /// Debug captures can force the reduced variants.
     public static var forceReducedMotion = false
 
+    /// Whether motion is reduced, by the system or by `forceReducedMotion`.
     public static var isReduced: Bool {
         isReduced(force: forceReducedMotion, system: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
@@ -39,6 +40,7 @@ public enum Motion {
 
 @MainActor
 extension AnyTransition {
+    /// Fades in and out.
     public static var motionFade: AnyTransition { .opacity }
 
     /// Fades in while rising a few points (screen content, new rows, errors).

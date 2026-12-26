@@ -79,11 +79,15 @@ Source: [GlassBreadcrumbLayout.swift](../../Sources/GlassKit/GlassBreadcrumbLayo
 case deeper
 ```
 
+Crumbs were added at the end.
+
 #### GlassBreadcrumbDirection.shallower
 
 ```swift
 case shallower
 ```
+
+Crumbs were taken off the end.
 
 #### GlassBreadcrumbDirection.sideways
 
@@ -91,8 +95,12 @@ case shallower
 case sideways
 ```
 
+Another branch: some crumbs left and others came.
+
 #### GlassBreadcrumbDirection.none
 
 ```swift
 case none
 ```
+
+The path is the same.

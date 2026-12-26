@@ -83,6 +83,8 @@ Source: [GlassSearchField.swift](../../Sources/GlassKit/GlassSearchField.swift)
 )
 ```
 
+`clearLabel` names the clear button for VoiceOver. `onSubmit` runs on Return.
+
 ## GlassSegmentedPickerStyle
 
 ```swift
@@ -185,6 +187,8 @@ Source: [GlassTextField.swift](../../Sources/GlassKit/GlassTextField.swift)
 ```swift
 @MainActor init(_ title: String, text: Binding<String>, onSubmit: @escaping () -> Void = {})
 ```
+
+`title` is the placeholder. `onSubmit` runs on Return.
 
 ## View modifiers
 

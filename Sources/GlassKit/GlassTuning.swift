@@ -15,8 +15,9 @@ public enum GlassTuning {
     public static let wideSwell: CGFloat = 3
     /// Pieces narrower than this count as small.
     public static let smallWidth: CGFloat = 70
-    /// How bright the pressed glass gets, and the spot that follows the pointer.
+    /// How bright the pressed glass gets.
     public static let pressGlow: Double = 0.22
+    /// How bright the spot under the pointer gets.
     public static let pointerGlow: Double = 0.35
 
     // MARK: Stretch
@@ -70,9 +71,9 @@ public enum GlassTuning {
     /// A bar being customized lifts this much, so it reads as something to
     /// pick up rather than press.
     public static let editLift: CGFloat = 1.02
-    /// A button taken off the bar melts away: it blurs this much and shrinks
-    /// to this share of its size.
+    /// A button taken off the bar melts away: it blurs this much as it shrinks.
     public static let removeBlur: CGFloat = 12
+    /// How small a button taken off the bar gets, as a share of its size.
     public static let removeScale: CGFloat = 0.2
     /// Buttons put back together (the default set) clear one after another,
     /// left to right, this far apart in seconds.

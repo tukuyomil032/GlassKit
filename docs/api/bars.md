@@ -21,7 +21,7 @@ case system
 ```
 
 Uses GlassEffectContainer and glassEffectID when Liquid Glass rendering
-is active; nothing melts on macOS 15.
+is active. On macOS 15 it draws as `custom`.
 
 #### GlassMeltStyle.custom
 

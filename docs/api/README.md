@@ -59,7 +59,7 @@
 | [BlobRects](surfaces.md#blobrects) | A list of rectangles SwiftUI can animate: every corner moves on its own spring, so pieces slide, grow, melt and tear in one animation. |
 | [glassSurface(_:interactive:tint:)](surfaces.md#glasssurface_interactivetint) | Puts the view on Liquid Glass, or on material styling on macOS 15 or when fallback is forced. |
 | [glassPressSurface(_:interactive:tint:stretches:ids:tracksPointer:limits:)](surfaces.md#glasspresssurface_interactivetintstretchesidstrackspointerlimits) | Puts the view on glass that swells, glows and stretches while held (GlassKit's motion; see GlassPressStyle). |
-| [glassPressStyle](surfaces.md#glasspressstyle-1) |  |
+| [glassPressStyle](surfaces.md#glasspressstyle-1) | How glass inside answers a press. |
 
 ## Motion and feedback
 
@@ -70,7 +70,7 @@
 | [GlassHaptics](motion.md#glasshaptics) | Opt-in haptic feedback for GlassKit interactions. |
 | [RollingPercent](motion.md#rollingpercent) | A progress bar with a label and a percentage that rolls. |
 | [glassBlur](motion.md#glassblur) | Glass coming in or going out blurs through the change, as iOS glass does while it flows into a new shape. |
-| [motionFade](motion.md#motionfade) |  |
+| [motionFade](motion.md#motionfade) | Fades in and out. |
 | [motionRise](motion.md#motionrise) | Fades in while rising a few points (screen content, new rows, errors). |
 | [motionSlide(edge:)](motion.md#motionslideedge) | Slides from an edge (bars that open and close). |
 | [motionPop](motion.md#motionpop) | Grows from the center (floating buttons). |
@@ -87,4 +87,4 @@
 | --- | --- |
 | [GlassAppearance](appearance.md#glassappearance) | How GlassKit draws and moves, set through the environment. |
 | [GlassTuning](appearance.md#glasstuning) | The numbers GlassKit's own glass motion is built from, in one place. |
-| [glassAppearance](appearance.md#glassappearance-1) |  |
+| [glassAppearance](appearance.md#glassappearance-1) | How the GlassKit views inside draw and move. |

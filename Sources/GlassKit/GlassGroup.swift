@@ -10,6 +10,7 @@ public struct GlassGroup<Content: View>: View {
     let content: Content
     @Environment(\.glassAppearance) private var appearance
 
+    /// Pieces of glass in `content` closer than `spacing` points melt together.
     public init(spacing: CGFloat = 6, @ViewBuilder content: () -> Content) {
         self.spacing = spacing
         self.content = content()

@@ -2,9 +2,13 @@
 
 /// The relationship between the breadcrumb paths before and after an update.
 public enum GlassBreadcrumbDirection: Equatable, Sendable {
+    /// Crumbs were added at the end.
     case deeper
+    /// Crumbs were taken off the end.
     case shallower
+    /// Another branch: some crumbs left and others came.
     case sideways
+    /// The path is the same.
     case none
 }
 

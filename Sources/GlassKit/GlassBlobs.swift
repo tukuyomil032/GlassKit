@@ -8,12 +8,14 @@ public struct BlobRects: VectorArithmetic, Sendable {
     /// x, y, width, height for each rectangle, in order.
     var values: [CGFloat]
 
+    /// The rectangles to animate, in an order that stays the same.
     public init(_ rects: [CGRect]) {
         values = rects.flatMap { [$0.minX, $0.minY, $0.width, $0.height] }
     }
 
     init(values: [CGFloat]) { self.values = values }
 
+    /// The rectangles as they are now.
     public var rects: [CGRect] {
         stride(from: 0, to: values.count - 3, by: 4).map {
             CGRect(x: values[$0], y: values[$0 + 1], width: values[$0 + 2], height: values[$0 + 3])

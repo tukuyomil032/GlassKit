@@ -22,6 +22,8 @@ Source: [GlassGroup.swift](../../Sources/GlassKit/GlassGroup.swift)
 @MainActor init(spacing: CGFloat = 6, @ViewBuilder content: () -> Content)
 ```
 
+Pieces of glass in `content` closer than `spacing` points melt together.
+
 ## GlassPressStyle
 
 ```swift
@@ -72,7 +74,7 @@ Source: [GlassStretchShape.swift](../../Sources/GlassKit/GlassStretchShape.swift
 var top: CGFloat
 ```
 
-How far each edge moves out (negative: in).
+How far the top edge moves out (negative: in), as for the other edges.
 
 #### leading
 
@@ -80,17 +82,23 @@ How far each edge moves out (negative: in).
 var leading: CGFloat
 ```
 
+How far the leading edge moves out.
+
 #### bottom
 
 ```swift
 var bottom: CGFloat
 ```
 
+How far the bottom edge moves out.
+
 #### trailing
 
 ```swift
 var trailing: CGFloat
 ```
+
+How far the trailing edge moves out.
 
 #### contentShift
 
@@ -113,6 +121,8 @@ Small pieces swell their contents too (as iOS does); wide ones keep them.
 ```swift
 static let rest: GlassStretchShape
 ```
+
+A piece nobody holds.
 
 ### Functions
 
@@ -168,6 +178,8 @@ Source: [GlassStretchShape.swift](../../Sources/GlassKit/GlassStretchShape.swift
 init(top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat)
 ```
 
+A limit for each edge, in points; `.infinity` for none.
+
 ### Properties
 
 #### top
@@ -176,11 +188,15 @@ init(top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat)
 var top: CGFloat
 ```
 
+The most the top edge may move out.
+
 #### leading
 
 ```swift
 var leading: CGFloat
 ```
+
+The most the leading edge may move out.
 
 #### bottom
 
@@ -188,11 +204,15 @@ var leading: CGFloat
 var bottom: CGFloat
 ```
 
+The most the bottom edge may move out.
+
 #### trailing
 
 ```swift
 var trailing: CGFloat
 ```
+
+The most the trailing edge may move out.
 
 #### sideways
 
@@ -222,6 +242,8 @@ Source: [GlassBlobs.swift](../../Sources/GlassKit/GlassBlobs.swift)
 init(_ rects: [CGRect])
 ```
 
+The rectangles to animate, in an order that stays the same.
+
 ### Properties
 
 #### rects
@@ -229,6 +251,8 @@ init(_ rects: [CGRect])
 ```swift
 var rects: [CGRect] { get }
 ```
+
+The rectangles as they are now.
 
 #### zero
 
@@ -311,5 +335,7 @@ Source: [GlassPress.swift](../../Sources/GlassKit/GlassPress.swift)
 ```swift
 var glassPressStyle: GlassPressStyle { get set }
 ```
+
+How glass inside answers a press. `.spring` unless set.
 
 Source: [GlassPress.swift](../../Sources/GlassKit/GlassPress.swift)

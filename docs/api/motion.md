@@ -29,6 +29,8 @@ Debug captures can force the reduced variants.
 @MainActor static var isReduced: Bool { get }
 ```
 
+Whether motion is reduced, by the system or by `forceReducedMotion`.
+
 #### standard
 
 ```swift
@@ -94,6 +96,8 @@ Source: [GlassTearOff.swift](../../Sources/GlassKit/GlassTearOff.swift)
 )
 ```
 
+`piece` floats `pieceSize` points wide above the end of `field` while `isTorn`.
+
 ## GlassHaptics
 
 ```swift
@@ -136,6 +140,8 @@ Source: [RollingPercent.swift](../../Sources/GlassKit/RollingPercent.swift)
 @MainActor init(label: String, fraction: Double?)
 ```
 
+`fraction` runs from 0 to 1; nil shows an indeterminate bar.
+
 ## Transitions
 
 ### glassBlur
@@ -154,6 +160,8 @@ Source: [GlassMotion.swift](../../Sources/GlassKit/GlassMotion.swift)
 ```swift
 @MainActor static var motionFade: AnyTransition { get }
 ```
+
+Fades in and out.
 
 Source: [Motion.swift](../../Sources/GlassKit/Motion.swift)
 

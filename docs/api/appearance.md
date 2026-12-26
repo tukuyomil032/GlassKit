@@ -21,6 +21,8 @@ Source: [GlassEnvironment.swift](../../Sources/GlassKit/GlassEnvironment.swift)
 init(forcesFallback: Bool = false, slowdown: Double = 1, reducesMotion: Bool? = nil)
 ```
 
+The system's own look and speed, apart from what is passed.
+
 ### Properties
 
 #### forcesFallback
@@ -101,13 +103,15 @@ Pieces narrower than this count as small.
 static let pressGlow: Double
 ```
 
-How bright the pressed glass gets, and the spot that follows the pointer.
+How bright the pressed glass gets.
 
 #### pointerGlow
 
 ```swift
 static let pointerGlow: Double
 ```
+
+How bright the spot under the pointer gets.
 
 #### stretchShare
 
@@ -232,14 +236,15 @@ pick up rather than press.
 static let removeBlur: CGFloat
 ```
 
-A button taken off the bar melts away: it blurs this much and shrinks
-to this share of its size.
+A button taken off the bar melts away: it blurs this much as it shrinks.
 
 #### removeScale
 
 ```swift
 static let removeScale: CGFloat
 ```
+
+How small a button taken off the bar gets, as a share of its size.
 
 #### landingWaveStep
 
@@ -318,5 +323,7 @@ Rubber band: grows with the drag but never past `limit`.
 ```swift
 var glassAppearance: GlassAppearance { get set }
 ```
+
+How the GlassKit views inside draw and move.
 
 Source: [GlassEnvironment.swift](../../Sources/GlassKit/GlassEnvironment.swift)
