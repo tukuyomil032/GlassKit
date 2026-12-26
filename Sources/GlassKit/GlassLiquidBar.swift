@@ -215,7 +215,13 @@ private struct GlassLiquidCanvas: View {
             .animation(press == nil ? motion.release : motion.press, value: press?.id)
             .animation(
                 press == nil ? motion.release : .interactiveSpring(response: 0.18, dampingFraction: 0.8),
-                value: press?.drag)
+                value: press?.drag
+            )
+            // A menu keeps the mouse-up for itself, so the gesture never ends
+            // (as in GlassPressSurface).
+            .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in
+                pointerPress = nil
+            }
         }
     }
 
@@ -224,13 +230,14 @@ private struct GlassLiquidCanvas: View {
     private func button(_ slot: GlassBarSlot, rect: CGRect) -> some View {
         let pressed = press?.id == slot.id
         let held = pressed ? heldShape(slot.width) : .rest
-        return slot.label
-            .frame(width: slot.width, height: height)
+        return GlassBarSlotButton(slot: slot, height: height)
             .scaleEffect(held.contentScale)
             .overlay {
                 if pressed { glow(in: rect) }
             }
+            .disabled(!slot.isEnabled)
             .opacity(slot.isEnabled ? 1 : 0.4)
+            .accessibilityLabel(slot.help)
             .position(x: rect.midX, y: rect.midY)
             .help(slot.help)
             .overlay {
@@ -241,18 +248,15 @@ private struct GlassLiquidCanvas: View {
                     ? .glassDissolve : .opacity.combined(with: .scale(scale: 0.6))
             )
             .modifier(GlassBarEditable(slot: slot))
-            .gesture(
+            // Only draws the press; the button itself acts or opens its menu.
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
                     .onChanged { value in
                         guard slot.isEnabled, pressStyle != .system else { return }
                         pointerPress = Press(id: slot.id, location: value.location, drag: value.translation)
                     }
-                    .onEnded { value in
-                        let wasDrag = hypot(value.translation.width, value.translation.height) > 24
-                        pointerPress = nil
-                        if slot.isEnabled, !wasDrag { slot.action() }
-                    },
-                isEnabled: !isEditing
+                    .onEnded { _ in pointerPress = nil },
+                isEnabled: !isEditing && !slot.isSpacer
             )
     }
 
