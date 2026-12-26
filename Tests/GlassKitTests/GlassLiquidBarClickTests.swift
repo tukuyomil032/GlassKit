@@ -40,10 +40,13 @@ extension GlassClickTests {
                 nonisolated(unsafe) let menu = note.object as? NSMenu
                 MainActor.assumeIsolated {
                     counter.value += 1
-                    menu?.cancelTracking()
+                    GlassClickTests.openMenu = menu
                 }
             }
-            defer { NotificationCenter.default.removeObserver(observer) }
+            defer {
+                NotificationCenter.default.removeObserver(observer)
+                GlassClickTests.openMenu = nil
+            }
             await click(look) {
                 GlassBarSlot(id: "more", width: 60, help: "More", menu: { Button("Item") {} }, label: { Text("More") })
             }

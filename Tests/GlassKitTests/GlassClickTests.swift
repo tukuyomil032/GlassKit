@@ -13,6 +13,9 @@ struct GlassClickTests {
         var value = 0
     }
 
+    /// The menu on screen, which a click closes again.
+    static var openMenu: NSMenu?
+
     /// Clicks the middle of `content` once, then types into whatever took the focus.
     static func click(typing text: String? = nil, on content: some View) async {
         let window = NSWindow(
@@ -23,6 +26,13 @@ struct GlassClickTests {
         window.orderFrontRegardless()
         defer { window.close() }
         try? await Task.sleep(for: .milliseconds(200))
+        // An open menu waits in a loop of its own, inside the event that opened
+        // it. Closing it as it opens is too early on some systems.
+        let closesMenus = Timer(timeInterval: 0.1, repeats: true) { _ in
+            MainActor.assumeIsolated { openMenu?.cancelTracking() }
+        }
+        RunLoop.main.add(closesMenus, forMode: .common)
+        defer { closesMenus.invalidate() }
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             guard
                 let event = NSEvent.mouseEvent(
