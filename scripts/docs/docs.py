@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import textwrap
-import time
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -1055,7 +1054,9 @@ def swift_symbol_graphs(root, module):
     The command also asks for the graphs of the test bundle, and fails when the
     tests have not been built. That is fine as long as `module` has been written.
     """
-    started = time.time()
+    # Swift leaves a graph that has not changed as it is, so its date says nothing.
+    for old in (root / ".build").glob(f"*/symbolgraph/{module}*.symbols.json"):
+        old.unlink()
     command = [
         "swift", "package", "dump-symbol-graph",
         "--minimum-access-level", "public", "--skip-synthesized-members",
@@ -1065,8 +1066,7 @@ def swift_symbol_graphs(root, module):
     written = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
     if written:
         graph = root / written[-1] / f"{module}.symbols.json"
-        # A second of slack: some file systems store whole seconds.
-        if graph.is_file() and graph.stat().st_mtime >= started - 1:
+        if graph.is_file():
             return graph.parent
     if result.stdout:
         print(result.stdout.rstrip(), file=sys.stderr)
