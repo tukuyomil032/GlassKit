@@ -11,6 +11,7 @@ public struct GlassSearchField: View {
     let onSubmit: () -> Void
     @FocusState private var focused: Bool
 
+    /// `clearLabel` names the clear button for VoiceOver. `onSubmit` runs on Return.
     public init(text: Binding<String>, prompt: String, clearLabel: String, onSubmit: @escaping () -> Void = {}) {
         self._text = text
         self.prompt = prompt

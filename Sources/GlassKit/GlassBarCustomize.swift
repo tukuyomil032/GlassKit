@@ -19,10 +19,14 @@ public enum GlassDropPlacement: Sendable {
 
 /// What a drag over a bar would do if dropped now.
 public struct GlassBarHover: Equatable, Sendable {
+    /// The id of the button being dragged.
     public var dragged: String
+    /// The id of the button or space under the pointer.
     public var target: String
+    /// Where the dragged button would go, relative to `target`.
     public var placement: GlassDropPlacement
 
+    /// A drop of `dragged` at `placement` of `target`.
     public init(dragged: String, target: String, placement: GlassDropPlacement) {
         self.dragged = dragged
         self.target = target
@@ -36,9 +40,12 @@ public struct GlassBarHover: Equatable, Sendable {
 /// out as it would be after the drop (the buttons part and the dragged one
 /// shows in the gap); `drop` then makes it so.
 public struct GlassBarEditing: Sendable {
+    /// Called as the drag moves, and with nil when it leaves.
     public var hover: @MainActor @Sendable (GlassBarHover?) -> Void
+    /// Called when the button is dropped.
     public var drop: @MainActor @Sendable (GlassBarHover) -> Void
 
+    /// Customizes with these two callbacks.
     public init(
         hover: @escaping @MainActor @Sendable (GlassBarHover?) -> Void,
         drop: @escaping @MainActor @Sendable (GlassBarHover) -> Void
@@ -56,6 +63,7 @@ public struct GlassBarEditing: Sendable {
 @MainActor
 @Observable
 public final class GlassBarDrag {
+    /// The one drag that can run at a time.
     public static let shared = GlassBarDrag()
 
     /// The id being dragged, nil when no drag is running.
@@ -139,6 +147,7 @@ public struct GlassBarDragPreview<Icon: View>: View {
     let title: String?
     let icon: Icon
 
+    /// A preview showing `icon`, with `title` under it if there is one.
     public init(title: String? = nil, @ViewBuilder icon: () -> Icon) {
         self.title = title
         self.icon = icon()
@@ -218,6 +227,7 @@ public struct GlassBarSpacer: View {
     let width: CGFloat
     let height: CGFloat
 
+    /// A space `width` wide in a bar `height` high.
     public init(width: CGFloat, height: CGFloat) {
         self.width = width
         self.height = height

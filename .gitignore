@@ -1,6 +1,8 @@
 # Every build output, cache
 .build/
 
+__pycache__/
+
 # SwiftPM / Xcode local state
 .swiftpm/
 *.xcodeproj

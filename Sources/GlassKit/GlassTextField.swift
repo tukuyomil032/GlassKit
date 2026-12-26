@@ -9,6 +9,7 @@ public struct GlassTextField: View {
     let onSubmit: () -> Void
     @FocusState private var focused: Bool
 
+    /// `title` is the placeholder. `onSubmit` runs on Return.
     public init(_ title: String, text: Binding<String>, onSubmit: @escaping () -> Void = {}) {
         self.title = title
         self._text = text

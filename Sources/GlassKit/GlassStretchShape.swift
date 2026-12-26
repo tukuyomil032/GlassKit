@@ -7,16 +7,20 @@ import CoreGraphics
 /// that keep their layout, so the contents stay on the glass's center and a
 /// wide group never runs into its neighbors.
 public struct GlassStretchShape: Equatable, Sendable {
-    /// How far each edge moves out (negative: in).
+    /// How far the top edge moves out (negative: in), as for the other edges.
     public var top: CGFloat = 0
+    /// How far the leading edge moves out.
     public var leading: CGFloat = 0
+    /// How far the bottom edge moves out.
     public var bottom: CGFloat = 0
+    /// How far the trailing edge moves out.
     public var trailing: CGFloat = 0
     /// The contents move with the glass's center.
     public var contentShift: CGSize = .zero
     /// Small pieces swell their contents too (as iOS does); wide ones keep them.
     public var contentScale: CGFloat = 1
 
+    /// A piece nobody holds.
     public static let rest = GlassStretchShape()
 
     /// The shape of a piece of `size` held and dragged by `drag`.
@@ -71,11 +75,16 @@ public struct GlassStretchShape: Equatable, Sendable {
 /// The most each edge of a held piece may move out, in points. An edge may
 /// still move in (a piece stretched one way gets thinner the other way).
 public struct GlassStretchLimits: Equatable, Sendable {
+    /// The most the top edge may move out.
     public var top: CGFloat
+    /// The most the leading edge may move out.
     public var leading: CGFloat
+    /// The most the bottom edge may move out.
     public var bottom: CGFloat
+    /// The most the trailing edge may move out.
     public var trailing: CGFloat
 
+    /// A limit for each edge, in points; `.infinity` for none.
     public init(top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat) {
         self.top = top
         self.leading = leading

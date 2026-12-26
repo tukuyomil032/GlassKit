@@ -11,6 +11,7 @@ public struct RollingPercent: View {
     let label: String
     let fraction: Double?
 
+    /// `fraction` runs from 0 to 1; nil shows an indeterminate bar.
     public init(label: String, fraction: Double?) {
         self.label = label
         self.fraction = fraction

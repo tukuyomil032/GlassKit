@@ -1,0 +1,92 @@
+{
+  "module": "GlassKit",
+  "pages": [
+    {
+      "page": "bars",
+      "title": "Liquid bar",
+      "files": [
+        "GlassLiquidBar.swift",
+        "GlassBarItem.swift",
+        "GlassBarSlot.swift",
+        "GlassBarCustomize.swift",
+        "GlassBarMotion.swift",
+        "MorphingBar.swift"
+      ]
+    },
+    {
+      "page": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "files": [
+        "GlassBreadcrumbBar.swift",
+        "GlassBreadcrumbLayout.swift"
+      ]
+    },
+    {
+      "page": "controls",
+      "title": "Controls",
+      "files": [
+        "GlassButtonStyle.swift",
+        "GlassChoiceButton.swift",
+        "GlassChoiceList.swift",
+        "GlassSearchField.swift",
+        "GlassSegmentedPicker.swift",
+        "GlassTextField.swift"
+      ]
+    },
+    {
+      "page": "surfaces",
+      "title": "Surfaces and groups",
+      "files": [
+        "GlassSurface.swift",
+        "GlassGroup.swift",
+        "GlassPress.swift",
+        "GlassStretchShape.swift",
+        "GlassBlobs.swift",
+        "GlassIdentity.swift"
+      ]
+    },
+    {
+      "page": "motion",
+      "title": "Motion and feedback",
+      "files": [
+        "GlassMotion.swift",
+        "Motion.swift",
+        "GlassAppMotion.swift",
+        "GlassDropDent.swift",
+        "GlassTearOff.swift",
+        "GlassHaptics.swift",
+        "RollingNumber.swift",
+        "RollingPercent.swift"
+      ]
+    },
+    {
+      "page": "appearance",
+      "title": "Appearance and tuning",
+      "files": [
+        "GlassEnvironment.swift",
+        "GlassTuning.swift",
+        "GlassDebug.swift"
+      ]
+    }
+  ],
+  "exclude": [
+    "GlassDebug",
+    "glassDebugProbe(_:)"
+  ],
+  "boilerplate": [
+    "BlobRects.zero",
+    "BlobRects.+(_:_:)",
+    "BlobRects.-(_:_:)",
+    "BlobRects.scale(by:)",
+    "BlobRects.magnitudeSquared"
+  ],
+  "extension_sections": {
+    "View": "View modifiers",
+    "EnvironmentValues": "Environment values",
+    "AnyTransition": "Transitions"
+  },
+  "image_limits": {
+    "file_bytes": 1000000,
+    "total_bytes": 15000000
+  }
+}

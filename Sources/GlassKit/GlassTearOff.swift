@@ -25,6 +25,7 @@ public struct GlassTearOff<Field: View, Piece: View>: View {
     @State private var fieldSize = CGSize.zero
     @Namespace private var namespace
 
+    /// `piece` floats `pieceSize` points wide above the end of `field` while `isTorn`.
     public init(
         isTorn: Bool, isSwollen: Bool = false, pieceSize: CGFloat = GlassTuning.toolbarHeight,
         @ViewBuilder field: () -> Field, @ViewBuilder piece: () -> Piece

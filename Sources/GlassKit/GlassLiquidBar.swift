@@ -6,7 +6,7 @@ import SwiftUI
 /// Who melts neighboring glass together and tears it apart.
 public enum GlassMeltStyle: String, Sendable, CaseIterable {
     /// Uses GlassEffectContainer and glassEffectID when Liquid Glass rendering
-    /// is active; nothing melts on macOS 15.
+    /// is active. On macOS 15 it draws as `custom`.
     case system
     /// Uses GlassKit's own metaball mask, with its neck, tear and overshoot.
     /// It works on macOS 15 too.
@@ -16,9 +16,12 @@ public enum GlassMeltStyle: String, Sendable, CaseIterable {
 /// A press played from code instead of the pointer (debug demos and captures):
 /// the button `id` is held and dragged by `drag`.
 public struct GlassScriptedPress: Equatable, Sendable {
+    /// The button to hold.
     public var id: String
+    /// How far the pointer has pulled it, in points.
     public var drag: CGSize
 
+    /// Holds the button `id`, pulled by `drag`.
     public init(id: String, drag: CGSize = .zero) {
         self.id = id
         self.drag = drag
@@ -26,8 +29,11 @@ public struct GlassScriptedPress: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
+    /// How liquid bars draw their glass. `.custom` unless set.
     @Entry public var glassMeltStyle: GlassMeltStyle = .custom
+    /// A press to play in the liquid bars inside, or nil for none.
     @Entry public var glassScriptedPress: GlassScriptedPress?
+    /// Set it to customize the liquid bars inside; nil is normal use.
     @Entry public var glassBarEditing: GlassBarEditing?
 }
 

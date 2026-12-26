@@ -13,6 +13,7 @@ public struct GlassAppearance: Sendable, Equatable {
     /// Overrides the system's Reduce Motion when set.
     public var reducesMotion: Bool?
 
+    /// The system's own look and speed, apart from what is passed.
     public init(forcesFallback: Bool = false, slowdown: Double = 1, reducesMotion: Bool? = nil) {
         self.forcesFallback = forcesFallback
         self.slowdown = slowdown
@@ -28,5 +29,6 @@ public struct GlassAppearance: Sendable, Equatable {
 }
 
 extension EnvironmentValues {
+    /// How the GlassKit views inside draw and move.
     @Entry public var glassAppearance = GlassAppearance()
 }
