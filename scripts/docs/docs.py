@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import textwrap
+import time
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -1048,24 +1049,28 @@ def load_config(root):
     return config
 
 
-def swift_symbol_graphs(root):
+def swift_symbol_graphs(root, module):
+    """Writes the symbol graphs of the package and returns their folder.
+
+    The command also asks for the graphs of the test bundle, and fails when the
+    tests have not been built. That is fine as long as `module` has been written.
+    """
+    started = time.time()
     command = [
         "swift", "package", "dump-symbol-graph",
         "--minimum-access-level", "public", "--skip-synthesized-members",
     ]
     result = subprocess.run(command, cwd=root, stdout=subprocess.PIPE, text=True)
-    if result.returncode:
-        if result.stdout:
-            print(result.stdout.rstrip(), file=sys.stderr)
-        raise ValueError(f"Swift symbol graph generation exited {result.returncode}")
-    for line in reversed(result.stdout.splitlines()):
-        prefix = "Files written to "
-        if line.startswith(prefix):
-            return root / line[len(prefix):]
-    directories = sorted((root / ".build").glob("*/symbolgraph"))
-    if len(directories) == 1:
-        return directories[0]
-    raise ValueError("Could not locate the Swift symbol graphs. Pass --symbol-graphs.")
+    prefix = "Files written to "
+    written = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
+    if written:
+        graph = root / written[-1] / f"{module}.symbols.json"
+        # A second of slack: some file systems store whole seconds.
+        if graph.is_file() and graph.stat().st_mtime >= started - 1:
+            return graph.parent
+    if result.stdout:
+        print(result.stdout.rstrip(), file=sys.stderr)
+    raise ValueError(f"Swift wrote no symbol graph for {module} (exit {result.returncode})")
 
 
 def check_outputs(root, outputs, problems):
@@ -1099,7 +1104,7 @@ def main(argv=None, root=ROOT):
     operations = []
     if args.command in {"api", "check", "all"}:
         def generate_api():
-            graph_dir = args.symbol_graphs or swift_symbol_graphs(root)
+            graph_dir = args.symbol_graphs or swift_symbol_graphs(root, config["module"])
             return api_outputs(root, config, graph_dir, problems, missing_comments)
 
         operations.append(("api", generate_api))

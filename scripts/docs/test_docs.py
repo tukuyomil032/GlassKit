@@ -6,10 +6,14 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
+from unittest import mock
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -673,6 +677,33 @@ class CheckTests(DocsCLITestCase):
         result, output = self.check()
         self.assertNotEqual(result, 0)
         self.assertTrue("total" in output.lower() or "10" in output)
+
+
+class SymbolGraphTests(DocsCLITestCase):
+    def dump(self, returncode: int, writes: bool, age: float = 0) -> Path:
+        folder = self.root / ".build" / "arm64" / "symbolgraph"
+        folder.mkdir(parents=True)
+        graph = folder / "FixtureKit.symbols.json"
+
+        def run(command: Any, **_: Any) -> subprocess.CompletedProcess:
+            if writes:
+                graph.write_text("{}", encoding="utf-8")
+                os.utime(graph, (time.time() - age, time.time() - age))
+            return subprocess.CompletedProcess(command, returncode, stdout=f"Files written to {folder}\n")
+
+        with mock.patch.object(docs.subprocess, "run", run), contextlib.redirect_stderr(io.StringIO()):
+            return docs.swift_symbol_graphs(self.root, "FixtureKit")
+
+    def test_graph_of_the_module_is_enough_when_the_test_bundle_fails(self) -> None:
+        self.assertEqual(self.dump(1, writes=True).name, "symbolgraph")
+
+    def test_missing_graph_of_the_module_is_an_error(self) -> None:
+        with self.assertRaisesRegex(ValueError, "FixtureKit"):
+            self.dump(0, writes=False)
+
+    def test_graph_left_by_an_earlier_run_is_an_error(self) -> None:
+        with self.assertRaisesRegex(ValueError, "exit 1"):
+            self.dump(1, writes=True, age=60)
 
 
 if __name__ == "__main__":
