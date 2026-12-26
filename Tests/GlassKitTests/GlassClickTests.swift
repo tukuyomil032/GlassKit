@@ -13,8 +13,53 @@ struct GlassClickTests {
         var value = 0
     }
 
-    /// The menu on screen, which a click closes again.
-    static var openMenu: NSMenu?
+    /// Runs `body` and returns how many menus opened, closing each. An open menu
+    /// waits in a loop of its own, and ignores being closed as it opens on some
+    /// systems, so a timer closes it.
+    static func menusOpened(by body: () async -> Void) async -> Int {
+        final class Menus: @unchecked Sendable {
+            var open: NSMenu?
+            var count = 0
+        }
+        let menus = Menus()
+        let center = NotificationCenter.default
+        let observers = [
+            center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) {
+                menus.open = $0.object as? NSMenu
+                menus.count += 1
+            },
+            center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: nil) { _ in
+                menus.open = nil
+            },
+        ]
+        let closing = Timer(timeInterval: 0.1, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                menus.open?.cancelTracking()
+                menus.open = nil
+            }
+        }
+        RunLoop.main.add(closing, forMode: .common)
+        await body()
+        closing.invalidate()
+        observers.forEach(center.removeObserver)
+        return menus.count
+    }
+
+    /// Waits in a run loop inside the one the tests run in. A menu that closes
+    /// stops the loop it was opened from; without this one, that ends the whole
+    /// test process, and with success. The loop starts from a run loop block, as
+    /// one started from a task would hold up the main queue.
+    private static func wait(_ seconds: TimeInterval) async {
+        await withCheckedContinuation { continuation in
+            RunLoop.main.perform {
+                let end = Date(timeIntervalSinceNow: seconds)
+                while end.timeIntervalSinceNow > 0 {
+                    CFRunLoopRunInMode(.defaultMode, end.timeIntervalSinceNow, false)
+                }
+                continuation.resume()
+            }
+        }
+    }
 
     /// Clicks the middle of `content` once, then types into whatever took the focus.
     static func click(typing text: String? = nil, on content: some View) async {
@@ -25,14 +70,7 @@ struct GlassClickTests {
         window.contentView = NSHostingView(rootView: content.frame(width: 300, height: 100))
         window.orderFrontRegardless()
         defer { window.close() }
-        try? await Task.sleep(for: .milliseconds(200))
-        // An open menu waits in a loop of its own, inside the event that opened
-        // it. Closing it as it opens is too early on some systems.
-        let closesMenus = Timer(timeInterval: 0.1, repeats: true) { _ in
-            MainActor.assumeIsolated { openMenu?.cancelTracking() }
-        }
-        RunLoop.main.add(closesMenus, forMode: .common)
-        defer { closesMenus.invalidate() }
+        await wait(0.2)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             guard
                 let event = NSEvent.mouseEvent(
@@ -41,13 +79,13 @@ struct GlassClickTests {
                     eventNumber: 0, clickCount: 1, pressure: 1)
             else { continue }
             window.sendEvent(event)
-            try? await Task.sleep(for: .milliseconds(80))
+            await wait(0.08)
         }
         for letter in text ?? "" {
             (window.firstResponder as? NSTextView)?.insertText(
                 String(letter), replacementRange: NSRange(location: NSNotFound, length: 0))
-            try? await Task.sleep(for: .milliseconds(60))
+            await wait(0.06)
         }
-        try? await Task.sleep(for: .milliseconds(400))
+        await wait(0.4)
     }
 }

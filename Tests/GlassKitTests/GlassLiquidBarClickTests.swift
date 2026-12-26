@@ -33,24 +33,13 @@ extension GlassClickTests {
         }
 
         @Test(arguments: looks) func clickOpensTheMenu(look: Look) async {
-            let counter = Counter()
-            let observer = NotificationCenter.default.addObserver(
-                forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil
-            ) { note in
-                nonisolated(unsafe) let menu = note.object as? NSMenu
-                MainActor.assumeIsolated {
-                    counter.value += 1
-                    GlassClickTests.openMenu = menu
+            let opened = await GlassClickTests.menusOpened {
+                await click(look) {
+                    GlassBarSlot(
+                        id: "more", width: 60, help: "More", menu: { Button("Item") {} }, label: { Text("More") })
                 }
             }
-            defer {
-                NotificationCenter.default.removeObserver(observer)
-                GlassClickTests.openMenu = nil
-            }
-            await click(look) {
-                GlassBarSlot(id: "more", width: 60, help: "More", menu: { Button("Item") {} }, label: { Text("More") })
-            }
-            #expect(counter.value == 1)
+            #expect(opened == 1)
         }
 
         @Test(arguments: looks) func clickOpensThePopover(look: Look) async {
