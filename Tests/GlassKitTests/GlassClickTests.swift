@@ -15,7 +15,7 @@ struct GlassClickTests {
 
     /// Runs `body` and returns how many menus opened, closing each. An open menu
     /// waits in a loop of its own, and ignores being closed as it opens on some
-    /// systems, so a timer closes it.
+    /// systems, so a timer closes it until it is gone.
     static func menusOpened(by body: () async -> Void) async -> Int {
         final class Menus: @unchecked Sendable {
             var open: NSMenu?
@@ -33,10 +33,7 @@ struct GlassClickTests {
             },
         ]
         let closing = Timer(timeInterval: 0.1, repeats: true) { _ in
-            MainActor.assumeIsolated {
-                menus.open?.cancelTracking()
-                menus.open = nil
-            }
+            MainActor.assumeIsolated { menus.open?.cancelTracking() }
         }
         RunLoop.main.add(closing, forMode: .common)
         await body()
@@ -58,6 +55,8 @@ struct GlassClickTests {
                 }
                 continuation.resume()
             }
+            // A block alone does not wake a loop that sleeps.
+            CFRunLoopWakeUp(CFRunLoopGetMain())
         }
     }
 
