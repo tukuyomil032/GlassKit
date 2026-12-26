@@ -91,9 +91,12 @@ jobs:
         run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
       - name: Run package tests
         shell: bash
-        # A test that ends the process ends it with success, so look for the result.
+        # Tests that hang are ended after two minutes, with a record of where they
+        # were. One that ends the process ends it with success, so look for the result.
         run: |
-          swift test 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          swift build --build-tests
+          (sleep 120; for id in $(pgrep -f swiftpm-testing-helper); do sample "$id" 2; kill -9 "$id"; done) &
+          swift test --skip-build 2>&1 | tee "$RUNNER_TEMP/tests.log"
           grep -q "Test run with .* passed" "$RUNNER_TEMP/tests.log"
       - name: Run Playground tests
         run: swift test --package-path Playground
