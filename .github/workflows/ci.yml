@@ -84,7 +84,7 @@ jobs:
         # macOS 15 draws the fallback look; the macOS 26 SDK still builds it.
         os: [macos-26, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Select Xcode
