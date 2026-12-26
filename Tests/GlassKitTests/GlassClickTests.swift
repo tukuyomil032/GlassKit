@@ -70,16 +70,23 @@ struct GlassClickTests {
         window.orderFrontRegardless()
         defer { window.close() }
         await wait(0.2)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            guard
-                let event = NSEvent.mouseEvent(
-                    with: type, location: NSPoint(x: 150, y: 50), modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                    eventNumber: 0, clickCount: 1, pressure: 1)
-            else { continue }
-            window.sendEvent(event)
-            await wait(0.08)
+        func event(_ type: NSEvent.EventType) -> NSEvent? {
+            NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: 150, y: 50), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1)
         }
+        guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
+        if text != nil {
+            // A text field keeps the press until the app's queue has the mouse-up.
+            NSApplication.shared.postEvent(up, atStart: false)
+            window.sendEvent(down)
+        } else {
+            window.sendEvent(down)
+            await wait(0.08)
+            window.sendEvent(up)
+        }
+        await wait(0.08)
         for letter in text ?? "" {
             (window.firstResponder as? NSTextView)?.insertText(
                 String(letter), replacementRange: NSRange(location: NSNotFound, length: 0))
