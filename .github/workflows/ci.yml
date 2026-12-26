@@ -90,6 +90,10 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s "$XCODE_APP" && xcodebuild -version
       - name: Run package tests
-        run: swift test
+        shell: bash
+        # A test that ends the process ends it with success, so look for the result.
+        run: |
+          swift test 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          grep -q "Test run with .* passed" "$RUNNER_TEMP/tests.log"
       - name: Run Playground tests
         run: swift test --package-path Playground
