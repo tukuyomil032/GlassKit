@@ -42,13 +42,15 @@ struct GlassClickTests {
         return menus.count
     }
 
-    /// Waits in a run loop inside the one the tests run in. A menu that closes
-    /// stops the loop it was opened from; without this one, that ends the whole
-    /// test process, and with success. The loop starts from a run loop block, as
-    /// one started from a task would hold up the main queue.
-    private static func wait(_ seconds: TimeInterval) async {
+    /// Runs `body`, then waits, in a run loop inside the one the tests run in.
+    /// A posted event, or a menu that closes, stops the loop it happens in;
+    /// without this one, that ends the whole test process, and with success.
+    /// The loop starts from a run loop block, as one started from a task would
+    /// hold up the main queue.
+    private static func wait(_ seconds: TimeInterval, after body: @escaping @MainActor () -> Void = {}) async {
         await withCheckedContinuation { continuation in
             RunLoop.main.perform {
+                RunLoop.main.perform { MainActor.assumeIsolated(body) }
                 let end = Date(timeIntervalSinceNow: seconds)
                 while end.timeIntervalSinceNow > 0 {
                     CFRunLoopRunInMode(.defaultMode, end.timeIntervalSinceNow, false)
@@ -79,14 +81,14 @@ struct GlassClickTests {
         guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
         if text != nil {
             // A text field keeps the press until the app's queue has the mouse-up.
-            NSApplication.shared.postEvent(up, atStart: false)
-            window.sendEvent(down)
+            await wait(0.16) {
+                NSApplication.shared.postEvent(up, atStart: false)
+                window.sendEvent(down)
+            }
         } else {
-            window.sendEvent(down)
-            await wait(0.08)
-            window.sendEvent(up)
+            await wait(0.08) { window.sendEvent(down) }
+            await wait(0.08) { window.sendEvent(up) }
         }
-        await wait(0.08)
         for letter in text ?? "" {
             (window.firstResponder as? NSTextView)?.insertText(
                 String(letter), replacementRange: NSRange(location: NSNotFound, length: 0))
