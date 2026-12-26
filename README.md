@@ -61,6 +61,10 @@ struct SearchToolbar: View {
 }
 ```
 
+## Documentation
+
+Guides with a picture of every example, the API reference, common mistakes, and rules for AI agents are in [`docs/`](docs/README.md). Start with [Getting started](docs/getting-started.md).
+
 ## Requirements
 
 - macOS 15 or later. Liquid Glass needs macOS 26; on macOS 15 the same views use a material look.

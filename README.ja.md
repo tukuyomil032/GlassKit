@@ -61,6 +61,10 @@ struct SearchToolbar: View {
 }
 ```
 
+## ドキュメント
+
+すべての例に画像を付けたガイド、APIリファレンス、間違えやすいところ、AIエージェント向けの規則を[`docs/ja/`](docs/ja/README.md)にまとめています。[はじめ方](docs/ja/getting-started.md)から読んでください。
+
 ## 動作環境
 
 - macOS 15以降。Liquid GlassはmacOS 26で表示し、macOS 15では同じViewをマテリアルで表示します。
