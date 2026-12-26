@@ -47,7 +47,8 @@ final class Stage: NSObject, NSApplicationDelegate {
     private var root: some View {
         example.view
             .frame(width: example.size.width, height: example.size.height)
-            .background { StageBackdrop() }
+            // Apple's light gray: plain, and dark enough to show the edge of the glass.
+            .background(Color(.sRGB, red: 210 / 255, green: 210 / 255, blue: 215 / 255))
             // Apple's own glass, as docs/ says; an example that sets its own wins.
             .environment(\.glassMeltStyle, .system)
             .environment(\.controlActiveState, .key)
@@ -80,7 +81,7 @@ final class Stage: NSObject, NSApplicationDelegate {
         overlay.isOpaque = false
         overlay.backgroundColor = .clear
         overlay.ignoresMouseEvents = true
-        overlay.contentView = NSHostingView(rootView: PointerView(pointer: pointer))
+        overlay.contentView = NSHostingView(rootView: PointerView(pointer: pointer).environment(\.colorScheme, .light))
 
         window.orderFrontRegardless()
         overlay.orderFrontRegardless()
@@ -115,27 +116,5 @@ final class Stage: NSObject, NSApplicationDelegate {
         window.collectionBehavior = [.stationary, .ignoresCycle]
         windows.append(window)
         return window
-    }
-}
-
-/// Soft colors for the glass to pick up, light enough for dark labels.
-struct StageBackdrop: View {
-    var body: some View {
-        MeshGradient(
-            width: 3, height: 3,
-            points: [
-                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.45, 0.55], [1, 0.5], [0, 1], [0.55, 1], [1, 1],
-            ],
-            colors: [
-                Color(red: 0.62, green: 0.78, blue: 0.99), Color(red: 0.71, green: 0.75, blue: 1),
-                Color(red: 0.87, green: 0.74, blue: 0.99),
-                Color(red: 0.55, green: 0.85, blue: 0.95), Color(red: 0.76, green: 0.8, blue: 0.99),
-                Color(red: 0.98, green: 0.74, blue: 0.86),
-                Color(red: 0.6, green: 0.9, blue: 0.85), Color(red: 0.83, green: 0.84, blue: 0.98),
-                Color(red: 1, green: 0.82, blue: 0.74),
-            ]
-        )
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 }

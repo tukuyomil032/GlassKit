@@ -24,5 +24,7 @@ struct Example {
         self.play = play
     }
 
-    static let all: [Example] = liquidBar
+    static let all: [Example] =
+        start + surfaces + liquidBar + customizing + morphingBar + choosing + input + breadcrumbs + tearOff + motion
+        + appearance
 }

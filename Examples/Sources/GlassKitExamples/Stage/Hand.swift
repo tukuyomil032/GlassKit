@@ -85,6 +85,70 @@ final class Hand {
         await wait(0.1)
     }
 
+    /// Glides to the text field called `title` and puts the cursor in it.
+    func focus(_ title: String) async {
+        guard let (point, target) = await find(title) else { return }
+        await glide(to: point)
+        // A text field keeps the press until the app's queue has the mouse-up.
+        if let up = event(.leftMouseUp, in: target) { NSApp.postEvent(up, atStart: false) }
+        press(.leftMouseDown, in: target)
+        pointer.isPressed = false
+        await wait(0.2)
+    }
+
+    /// Drags `text` from the element called `title` over the places in `stops`
+    /// and drops it on the last one, showing `image` under the pointer. Goes
+    /// through the views' own drop handling, without a real drag.
+    func drag(
+        _ title: String, as text: String, over stops: [(title: String, offset: CGFloat)], image: some View,
+        each step: @escaping @MainActor () -> Void = {}
+    ) async {
+        guard let (start, target) = await find(title), let content = target.contentView else { return }
+        await glide(to: start)
+        pointer.isPressed = true
+        await wait(0.2)
+        pointer.dragged = AnyView(image)
+        let drag = StageDrag(text: text, window: target)
+        var current: NSView?
+        func follow() {
+            step()
+            let point = pointer.position(at: .now)
+            drag.draggingLocation = target.convertPoint(
+                fromScreen: NSPoint(x: stage.minX + point.x, y: stage.maxY - point.y))
+            let next = destination(at: drag.draggingLocation, in: content)
+            if next !== current {
+                current?.draggingExited(drag)
+                _ = next?.draggingEntered(drag)
+                current = next
+            } else {
+                _ = next?.draggingUpdated(drag)
+            }
+        }
+        for stop in stops {
+            guard let (point, _) = await find(stop.title) else { continue }
+            pointer.glide(to: CGPoint(x: point.x + stop.offset, y: point.y), over: 0.7)
+            for _ in 0..<75 {
+                follow()
+                await wait(1 / 60)
+            }
+        }
+        pointer.isPressed = false
+        pointer.dragged = nil
+        if let current, current.prepareForDragOperation(drag), current.performDragOperation(drag) {
+            current.concludeDragOperation(drag)
+        }
+        await wait(0.1)
+    }
+
+    /// The deepest view at `point` that takes drops.
+    private func destination(at point: NSPoint, in view: NSView) -> NSView? {
+        guard view.bounds.contains(view.convert(point, from: nil)) else { return nil }
+        for child in view.subviews.reversed() {
+            if let found = destination(at: point, in: child) { return found }
+        }
+        return view.registeredDraggedTypes.isEmpty ? nil : view
+    }
+
     /// Types into whatever has the focus.
     func type(_ text: String) async {
         for letter in text {
@@ -94,15 +158,21 @@ final class Hand {
         }
     }
 
+    /// Presses Return in the field with the focus.
+    func pressReturn() { window.firstResponder?.doCommand(by: #selector(NSResponder.insertNewline(_:))) }
+
     private func press(_ type: NSEvent.EventType, in window: NSWindow) {
         pointer.isPressed = type != .leftMouseUp
+        if let event = event(type, in: window) { window.sendEvent(event) }
+    }
+
+    private func event(_ type: NSEvent.EventType, in window: NSWindow) -> NSEvent? {
         let point = pointer.position(at: .now)
         let screen = NSPoint(x: stage.minX + point.x, y: stage.maxY - point.y)
-        let event = NSEvent.mouseEvent(
+        return NSEvent.mouseEvent(
             with: type, location: window.convertPoint(fromScreen: screen), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
             eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)
-        if let event { window.sendEvent(event) }
     }
 
     // MARK: Finding things
@@ -123,7 +193,10 @@ final class Hand {
         var queue: [NSObject] = [window]
         while !queue.isEmpty {
             let element = queue.removeFirst()
-            if ["Label", "Title", "Value", "Help"].contains(where: { ask($0, element) as? String == title }),
+            if ["Label", "Title", "Value", "Help", "PlaceholderValue"].contains(where: {
+                let text = ask($0, element)
+                return (text as? NSAttributedString)?.string ?? text as? String == title
+            }),
                 let frame = (ask("Frame", element) as? NSValue)?.rectValue, frame.width > 0
             {
                 return CGPoint(x: frame.midX - stage.minX, y: stage.maxY - frame.midY)
