@@ -42,28 +42,22 @@ struct GlassClickTests {
         return menus.count
     }
 
-    /// Runs `body`, then waits, in a run loop inside the one the tests run in.
-    /// A posted event, or a menu that closes, stops the loop it happens in;
-    /// without this one, that ends the whole test process, and with success.
-    /// The loop starts from a run loop block, as one started from a task would
-    /// hold up the main queue.
-    private static func wait(_ seconds: TimeInterval, after body: @escaping @MainActor () -> Void = {}) async {
-        await withCheckedContinuation { continuation in
-            RunLoop.main.perform {
-                RunLoop.main.perform { MainActor.assumeIsolated(body) }
-                let end = Date(timeIntervalSinceNow: seconds)
-                while end.timeIntervalSinceNow > 0 {
-                    CFRunLoopRunInMode(.defaultMode, end.timeIntervalSinceNow, false)
-                }
-                continuation.resume()
-            }
-            // A block alone does not wake a loop that sleeps.
-            CFRunLoopWakeUp(CFRunLoopGetMain())
+    /// Goes on in a run loop inside the main one, for the rest of the process.
+    /// A posted event, or a menu that closes, stops the loop it happens in, and
+    /// the main one stopping ends the test process, with success. This one
+    /// starts again. It runs from a run loop block, as one started from a task
+    /// would hold up the main queue.
+    private static let survivesStops: Void = {
+        RunLoop.main.perform {
+            while true { CFRunLoopRunInMode(.defaultMode, 60, false) }
         }
-    }
+        // A block alone does not wake a loop that sleeps.
+        CFRunLoopWakeUp(CFRunLoopGetMain())
+    }()
 
     /// Clicks the middle of `content` once, then types into whatever took the focus.
     static func click(typing text: String? = nil, on content: some View) async {
+        survivesStops
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: .borderless, backing: .buffered,
             defer: false)
@@ -71,7 +65,7 @@ struct GlassClickTests {
         window.contentView = NSHostingView(rootView: content.frame(width: 300, height: 100))
         window.orderFrontRegardless()
         defer { window.close() }
-        await wait(0.2)
+        try? await Task.sleep(for: .milliseconds(200))
         func event(_ type: NSEvent.EventType) -> NSEvent? {
             NSEvent.mouseEvent(
                 with: type, location: NSPoint(x: 150, y: 50), modifierFlags: [],
@@ -81,19 +75,19 @@ struct GlassClickTests {
         guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
         if text != nil {
             // A text field keeps the press until the app's queue has the mouse-up.
-            await wait(0.16) {
-                NSApplication.shared.postEvent(up, atStart: false)
-                window.sendEvent(down)
-            }
+            NSApplication.shared.postEvent(up, atStart: false)
+            window.sendEvent(down)
         } else {
-            await wait(0.08) { window.sendEvent(down) }
-            await wait(0.08) { window.sendEvent(up) }
+            window.sendEvent(down)
+            try? await Task.sleep(for: .milliseconds(80))
+            window.sendEvent(up)
         }
+        try? await Task.sleep(for: .milliseconds(80))
         for letter in text ?? "" {
             (window.firstResponder as? NSTextView)?.insertText(
                 String(letter), replacementRange: NSRange(location: NSNotFound, length: 0))
-            await wait(0.06)
+            try? await Task.sleep(for: .milliseconds(60))
         }
-        await wait(0.4)
+        try? await Task.sleep(for: .milliseconds(400))
     }
 }
