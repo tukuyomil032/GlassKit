@@ -17,6 +17,7 @@ final class Recorder: NSObject, SCStreamOutput, @unchecked Sendable {
     private var startTime: CMTime?
     private var lastBefore: CMSampleBuffer?
     private var times: [Double] = []
+    private var blankCount = 0
 
     @MainActor
     init(region: NSRect, screen: NSScreen) {
@@ -96,6 +97,10 @@ final class Recorder: NSObject, SCStreamOutput, @unchecked Sendable {
         guard let info = (attachments as? [[SCStreamFrameInfo: Any]])?.first,
             (info[.status] as? Int) == SCFrameStatus.complete.rawValue
         else { return }
+        guard !Self.isBlank(buffer) else {
+            if startTime != nil { blankCount += 1 }
+            return
+        }
         guard let startTime else {
             lastBefore = buffer
             return
@@ -106,19 +111,29 @@ final class Recorder: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
+    /// Now and then macOS sends a black picture. A real one has the light
+    /// backdrop in its corner.
+    private static func isBlank(_ buffer: CMSampleBuffer) -> Bool {
+        guard let image = buffer.imageBuffer else { return true }
+        CVPixelBufferLockBaseAddress(image, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(image, .readOnly) }
+        guard let pixels = CVPixelBufferGetBaseAddress(image)?.assumingMemoryBound(to: UInt8.self) else { return true }
+        return pixels[0] < 100
+    }
+
     /// Ends the film and reports its frames.
     @MainActor
     func finish(seconds: Double) async throws -> String {
         try await stream?.stopCapture()
-        let count = queue.sync {
+        let (count, blank) = queue.sync {
             input?.markAsFinished()
             if let startTime {
                 writer?.endSession(atSourceTime: startTime + CMTime(seconds: seconds, preferredTimescale: 600))
             }
-            return times.count
+            return (times.count, blankCount)
         }
         await writer?.finishWriting()
         guard writer?.status == .completed else { throw writer?.error ?? CocoaError(.fileWriteUnknown) }
-        return "\(count) frames in \(seconds) s"
+        return "\(count) frames in \(seconds) s" + (blank > 0 ? " BLANK: \(blank)" : "")
     }
 }

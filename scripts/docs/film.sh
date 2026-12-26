@@ -14,8 +14,13 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 for name in "$@"; do
-    report="$("$app" "$name" --out "$work/$name")"
-    echo "$report"
+    # macOS sometimes sends black pictures; such a film is made again.
+    for _ in 1 2 3 4 5; do
+        report="$("$app" "$name" --out "$work/$name")"
+        echo "$report"
+        [[ $report == *BLANK* ]] || break
+    done
+    [[ $report != *BLANK* ]]
     [[ $report != *MISSING* ]]
     rm -f "$images/$name".{png,webp}
     if [[ -f "$work/$name.png" ]]; then
