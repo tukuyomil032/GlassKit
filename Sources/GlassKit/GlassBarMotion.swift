@@ -6,8 +6,11 @@ import SwiftUI
 /// Buttons that landed on a bar together, and a count that goes up with
 /// each landing.
 public struct GlassBarLandingEvent: Equatable, Sendable {
+    /// The buttons that landed, in the order they clear.
     public var ids: [String]
+    /// How many landings there have been.
     public var count: Int
+    /// When they landed.
     public var time: Date
 
     /// The first (or only) button that landed.

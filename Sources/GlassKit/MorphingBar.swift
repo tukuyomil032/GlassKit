@@ -10,6 +10,7 @@ public struct MorphingBar: View {
     @Namespace private var namespace
     @Environment(\.glassAppearance) private var appearance
 
+    /// A bar of `groups`, from left to right. Empty groups are left out.
     public init(groups: [GlassBarGroup]) {
         self.groups = groups.filter { !$0.items.isEmpty }
     }

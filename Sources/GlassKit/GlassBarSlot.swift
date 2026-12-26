@@ -8,11 +8,17 @@ import SwiftUI
 
 /// One button of a liquid bar.
 public struct GlassBarSlot: Identifiable {
+    /// Names the button. Keep it the same between updates, so the glass follows it.
     public let id: String
+    /// How wide the button is, in points.
     public var width: CGFloat
+    /// Shown as the tooltip and read by VoiceOver.
     public var help: String
+    /// False dims the button and stops its clicks.
     public var isEnabled: Bool
+    /// Runs on a click, unless the button opens a menu.
     public var action: () -> Void
+    /// What the button shows.
     public var label: AnyView
     /// A pull-down menu the button opens instead of acting.
     public var menu: AnyView?
@@ -32,6 +38,7 @@ public struct GlassBarSlot: Identifiable {
         return slot
     }
 
+    /// A button that runs `action`. `label` can be any view, such as a text field.
     public init(
         id: String, width: CGFloat = 36, help: String, isEnabled: Bool = true,
         action: @escaping () -> Void = {}, @ViewBuilder label: () -> some View
