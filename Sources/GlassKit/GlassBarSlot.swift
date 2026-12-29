@@ -93,9 +93,8 @@ struct GlassBarSlotButton: View {
                 .menuStyle(.button)
                 .buttonStyle(.plain)
                 .menuIndicator(.hidden)
-            } else if let popover = slot.popover, popover.isPresented.wrappedValue {
-                // Attached only while open, like every GlassKit popover.
-                button.popover(isPresented: popover.isPresented, arrowEdge: .bottom) { popover.content }
+            } else if let popover = slot.popover {
+                button.glassPopover(isPresented: popover.isPresented) { popover.content }
             } else {
                 button
             }
