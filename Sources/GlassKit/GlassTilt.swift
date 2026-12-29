@@ -116,7 +116,7 @@ private struct GlassTilt<S: InsettableShape>: ViewModifier {
                         colors: [.white.opacity(0.10), .white.opacity(0.02)], startPoint: .topLeading,
                         endPoint: .bottomTrailing))
             )
-            .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+            .overlay(shape.strokeBorder(.separator, lineWidth: 0.5))
             .shadow(color: .black.opacity(isLifted ? 0.28 : 0), radius: isLifted ? 14 : 5, y: isLifted ? 8 : 2)
     }
 
