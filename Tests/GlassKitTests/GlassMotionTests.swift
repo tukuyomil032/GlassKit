@@ -37,7 +37,13 @@ struct GlassMotionTests {
         #expect(timing.peakBlur == GlassTuning.morphBlur)
         #expect(timing.riseDuration == 0.18)
         #expect(timing.clearDuration == 0.32)
-        #expect(timing.riseDuration > 0)
-        #expect(timing.clearDuration > 0)
+        #expect(timing.holdDuration == 0)
+    }
+
+    @Test func aHoldKeepsTheBlurUpBetweenTheSameRiseAndClear() {
+        let timing = GlassBlurPulseTiming(slowdown: 2, hold: 0.48, radius: 10)
+        #expect(timing.peakBlur == 10)
+        #expect(timing.holdDuration == 0.96)
+        #expect(timing.riseDuration == 0.18 && timing.clearDuration == 0.32)
     }
 }

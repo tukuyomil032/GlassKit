@@ -76,7 +76,7 @@
 | [motionRise](motion.md#motionrise) | Fades in while rising a few points (screen content, new rows, errors). |
 | [motionSlide(edge:)](motion.md#motionslideedge) | Slides from an edge (bars that open and close). |
 | [motionPop](motion.md#motionpop) | Grows from the center (floating buttons). |
-| [glassBlurPulse(_:)](motion.md#glassblurpulse_) | Blurs this view through a change whenever `trigger` changes. |
+| [glassBlurPulse(_:hold:radius:)](motion.md#glassblurpulse_holdradius) | Blurs this view through a change whenever `trigger` changes: for a quarter of a second, plus `hold` seconds at the full `radius`. |
 | [glassProgressFocus(_:maximum:)](motion.md#glassprogressfocus_maximum) | Starts slightly blurred and sharpens as `fraction` (0...1) grows, for work in progress such as a backup being made. |
 | [glassDropDent(isTargeted:)](motion.md#glassdropdentistargeted) | Dents the view while `isTargeted` (a drag over a drop target) and springs it back when the drag leaves or drops. |
 | [rollingNumber(_:)](motion.md#rollingnumber_) | Rolls the digits of a number to its new value (tabular digits, the numeric content transition and the shared value animation). |

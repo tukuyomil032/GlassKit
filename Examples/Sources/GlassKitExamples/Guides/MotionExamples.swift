@@ -79,6 +79,22 @@ struct WeatherCard: View {
 }
 // docs:end motion-blur
 
+// docs:begin motion-hold
+struct Library<Sidebar: View, Page: View>: View {
+    @State private var columns = NavigationSplitViewVisibility.all
+    @ViewBuilder let sidebar: Sidebar
+    @ViewBuilder let page: Page
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            sidebar
+        } detail: {
+            page.glassBlurPulse(columns, hold: 0.48)
+        }
+    }
+}
+// docs:end motion-hold
+
 // docs:begin motion-focus
 struct BackupCard: View {
     let fraction: Double

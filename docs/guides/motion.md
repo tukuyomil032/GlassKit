@@ -125,6 +125,27 @@ struct WeatherCard: View {
 
 `glassBlurPulse` blurs the view for a quarter of a second each time the value changes. Use it when the content changes completely and rolling would make no sense.
 
+A change that takes longer needs a longer blur. `hold` keeps it up for that many seconds more, here while the sidebar slides and the page takes its new width:
+
+<!-- snippet: motion-hold -->
+```swift
+struct Library<Sidebar: View, Page: View>: View {
+    @State private var columns = NavigationSplitViewVisibility.all
+    @ViewBuilder let sidebar: Sidebar
+    @ViewBuilder let page: Page
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            sidebar
+        } detail: {
+            page.glassBlurPulse(columns, hold: 0.48)
+        }
+    }
+}
+```
+
+A second change during the hold keeps the blur up and starts the hold over. `radius` sets how strong the blur is.
+
 ![The label starts blurred and becomes sharp as the backup goes on](../images/motion-focus.webp)
 
 <!-- snippet: motion-focus -->

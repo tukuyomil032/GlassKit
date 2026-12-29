@@ -197,13 +197,19 @@ Source: [Motion.swift](../../Sources/GlassKit/Motion.swift)
 
 ## View modifiers
 
-### glassBlurPulse(_:)
+### glassBlurPulse(_:hold:radius:)
 
 ```swift
-@MainActor func glassBlurPulse(_ trigger: some Equatable & Sendable) -> some View
+@MainActor func glassBlurPulse(
+    _ trigger: some Equatable & Sendable,
+    hold: Double = 0,
+    radius: CGFloat = GlassTuning.morphBlur
+) -> some View
 ```
 
-Blurs this view through a change whenever `trigger` changes.
+Blurs this view through a change whenever `trigger` changes: for a
+quarter of a second, plus `hold` seconds at the full `radius`. A change
+during the hold makes it start over, without clearing in between.
 
 Source: [GlassMotion.swift](../../Sources/GlassKit/GlassMotion.swift)
 
