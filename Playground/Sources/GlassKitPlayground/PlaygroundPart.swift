@@ -3,6 +3,7 @@
 /// The parts listed on the left of the Playground.
 enum PlaygroundPart: String, CaseIterable, Identifiable {
     case glassMotion, tearOff, breadcrumbs, morphingBar, segmented, search, choice, buttons, textField, numbers
+    case tilt, blur
 
     var id: Self { self }
 
@@ -20,6 +21,8 @@ enum PlaygroundPart: String, CaseIterable, Identifiable {
         case .buttons: "button.horizontal"
         case .textField: "character.cursor.ibeam"
         case .numbers: "number"
+        case .tilt: "rotate.3d"
+        case .blur: "aqi.medium"
         }
     }
 }
