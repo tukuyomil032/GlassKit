@@ -29,6 +29,21 @@ struct GlassTiltTests {
     @Test func aCardWithoutASizeLiesFlat() {
         #expect(GlassTiltPose(pointer: CGPoint(x: 5, y: 5), in: .zero) == .flat)
     }
+
+    @Test func aFlatCardIsNotTransformed() {
+        #expect(GlassTiltTurn(horizontal: 0, vertical: 0).effectValue(size: size) == ProjectionTransform())
+    }
+
+    @Test func theCenterStaysAndThePointersSideSinks() {
+        let turn = GlassTiltTurn(horizontal: 4, vertical: 0).effectValue(size: size)
+        let center = CGPoint(x: 100, y: 50).applying(turn)
+        #expect(abs(center.x - 100) < 0.001 && abs(center.y - 50) < 0.001)
+        // Farther away is smaller: the right edge is shorter than the left one.
+        func height(at left: CGFloat) -> CGFloat {
+            CGPoint(x: left, y: 100).applying(turn).y - CGPoint(x: left, y: 0).applying(turn).y
+        }
+        #expect(height(at: 200) < 100 && height(at: 0) > 100)
+    }
 }
 
 extension GlassClickTests {
