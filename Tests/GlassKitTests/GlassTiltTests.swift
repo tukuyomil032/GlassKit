@@ -38,7 +38,10 @@ extension GlassClickTests {
         @Test(arguments: [nil, UnitPoint(x: 0.9, y: 0.9)]) func aButtonOnATiltedCardActs(pointer: UnitPoint?) async {
             let counter = Counter()
             await GlassClickTests.click(
+                // Plain: macOS 15's bordered button waits for the mouse-up in a loop of
+                // its own, which the click helper cannot end.
                 on: Button("Install") { counter.value += 1 }
+                    .buttonStyle(.plain)
                     .padding(30)
                     .glassTilt(in: RoundedRectangle(cornerRadius: 12), isSelected: true)
                     .environment(\.glassScriptedPointer, pointer))
