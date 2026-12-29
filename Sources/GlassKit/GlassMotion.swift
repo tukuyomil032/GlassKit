@@ -71,20 +71,24 @@ extension AnyTransition {
     }
 }
 
-/// Blurs the view through a change and lets it clear (GlassTuning.morphBlur,
-/// 0.09 s up and 0.16 s down, as iOS glass does while it flows into a new
-/// shape). Nothing under Reduce Motion.
+/// Blurs the view through a change and lets it clear (0.09 s up and 0.16 s
+/// down, as iOS glass does while it flows into a new shape). Nothing under
+/// Reduce Motion.
 private struct GlassBlurPulse<Trigger: Equatable & Sendable>: ViewModifier {
     let trigger: Trigger
+    let hold: Double
+    let radius: CGFloat
     @Environment(\.glassAppearance) private var appearance
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         let motion = GlassMotion(appearance: appearance, systemReducesMotion: reduceMotion)
+        let timing = GlassBlurPulseTiming(slowdown: appearance.slowdown, hold: hold, radius: radius)
         if motion.morph == nil {
             content
+        } else if hold > 0 {
+            content.modifier(GlassHeldBlur(trigger: trigger, timing: timing))
         } else {
-            let timing = GlassBlurPulseTiming(slowdown: appearance.slowdown)
             content.keyframeAnimator(initialValue: CGFloat(0), trigger: trigger) { content, blur in
                 content.blur(radius: blur)
             } keyframes: { _ in
@@ -95,22 +99,51 @@ private struct GlassBlurPulse<Trigger: Equatable & Sendable>: ViewModifier {
     }
 }
 
+/// The pulse with a hold. Not keyframes: those start again from sharp, and a
+/// second change during the hold has to keep the blur up instead.
+private struct GlassHeldBlur<Trigger: Equatable>: ViewModifier {
+    let trigger: Trigger
+    let timing: GlassBlurPulseTiming
+    @State private var radius: CGFloat = 0
+    @State private var clearing: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .blur(radius: radius)
+            .onChange(of: trigger) {
+                clearing?.cancel()
+                withAnimation(.easeOut(duration: timing.riseDuration)) { radius = timing.peakBlur }
+                clearing = Task {
+                    try? await Task.sleep(for: .seconds(timing.riseDuration + timing.holdDuration))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: timing.clearDuration)) { radius = 0 }
+                }
+            }
+    }
+}
+
 struct GlassBlurPulseTiming: Equatable {
     let peakBlur: CGFloat
     let riseDuration: Double
+    let holdDuration: Double
     let clearDuration: Double
 
-    init(slowdown: Double) {
-        peakBlur = GlassTuning.morphBlur
+    init(slowdown: Double, hold: Double = 0, radius: CGFloat = GlassTuning.morphBlur) {
+        peakBlur = radius
         riseDuration = GlassMotion.scaled(0.09, slowdown: slowdown)
+        holdDuration = GlassMotion.scaled(hold, slowdown: slowdown)
         clearDuration = GlassMotion.scaled(0.16, slowdown: slowdown)
     }
 }
 
 extension View {
-    /// Blurs this view through a change whenever `trigger` changes.
-    public func glassBlurPulse(_ trigger: some Equatable & Sendable) -> some View {
-        modifier(GlassBlurPulse(trigger: trigger))
+    /// Blurs this view through a change whenever `trigger` changes: for a
+    /// quarter of a second, plus `hold` seconds at the full `radius`. A change
+    /// during the hold makes it start over, without clearing in between.
+    public func glassBlurPulse(
+        _ trigger: some Equatable & Sendable, hold: Double = 0, radius: CGFloat = GlassTuning.morphBlur
+    ) -> some View {
+        modifier(GlassBlurPulse(trigger: trigger, hold: hold, radius: radius))
     }
 }
 

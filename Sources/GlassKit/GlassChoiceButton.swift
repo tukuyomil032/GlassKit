@@ -28,7 +28,7 @@ public struct GlassChoiceButton<Value: Hashable>: View {
 
     public var body: some View {
         GlassMotionReader { motion in
-            let button = Button {
+            Button {
                 isOpen.toggle()
             } label: {
                 HStack(spacing: 6) {
@@ -47,17 +47,11 @@ public struct GlassChoiceButton<Value: Hashable>: View {
             .glassPressSurface(Capsule())
             .animation(motion.quick, value: isOpen)
             .accessibilityValue(title(selection))
-
-            // Attached only while open, like every GlassKit popover.
-            if isOpen {
-                button.popover(isPresented: $isOpen, arrowEdge: .bottom) {
-                    GlassChoiceList(options: options, selection: selection, title: title, section: section) { picked in
-                        selection = picked
-                        isOpen = false
-                    }
+            .glassPopover(isPresented: $isOpen) {
+                GlassChoiceList(options: options, selection: selection, title: title, section: section) { picked in
+                    selection = picked
+                    isOpen = false
                 }
-            } else {
-                button
             }
         }
     }

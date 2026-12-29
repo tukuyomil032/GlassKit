@@ -18,6 +18,8 @@
 "part.buttons" = "ボタン";
 "part.textField" = "入力欄";
 "part.numbers" = "数字";
+"part.tilt" = "傾くカード";
+"part.blur" = "変わる間のぼかし";
 "motion.label" = "動き";
 "motion.media" = "メディアのバー";
 "motion.files" = "ファイル画面のバー";
@@ -106,3 +108,8 @@
 "numbers.value" = "値";
 "numbers.random" = "ランダム";
 "numbers.downloading" = "ダウンロード中";
+"tilt.hint" = "カードの上でポインターを動かす";
+"tilt.detail" = "ポインターのある側が沈みます。";
+"blur.change" = "切り替える";
+"blur.short" = "0.25秒だけ";
+"blur.held" = "0.48秒保つ";

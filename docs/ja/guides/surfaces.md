@@ -100,6 +100,34 @@ struct PlayButton: View {
 | `limits` | 枠の中に置くガラス。各辺が外へ動ける量を決めます。指定しなければ、左右は5ポイントで止まります。 |
 | `ids` | `glassScriptedPress`を使い、コードから押した動きを再生するとき。 |
 
+## 傾くカード
+
+![カードがポインターの方へ傾いて光を受け、Playを押すと縁が青くなる](../../images/surface-tilt.webp)
+
+<!-- snippet: surface-tilt -->
+```swift
+struct AlbumCard: View {
+    @State private var isSelected = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Morning Mix", systemImage: "music.note").font(.headline)
+            Text("24 songs, 1 hour 32 minutes").foregroundStyle(.secondary)
+            Button("Play", systemImage: "play.fill") { isSelected = true }
+                .glassButtonStyle(prominent: true)
+        }
+        .padding(18)
+        .glassTilt(in: RoundedRectangle(cornerRadius: 16, style: .continuous), isSelected: isSelected)
+    }
+}
+```
+
+- ポインターのある側が、最大で`degrees`（指定しなければ4度）沈みます。浮いた側には光が当たります。
+- `isSelected`で、縁をアクセントカラーにします。
+- カードの上のボタンは、傾いている間も押せます。
+- このカードのガラスは、GlassKitが描いています。標準のLiquid Glassは、ビューを傾けても平らなままだからです。macOS 15でも同じ見た目になります。
+- 「視差効果を減らす」がオンのときは傾かず、光だけがポインターを追います。
+
 ## くっつくガラス
 
 ![2つの丸いガラスが1つにくっつき、また離れる](../../images/surface-group.webp)

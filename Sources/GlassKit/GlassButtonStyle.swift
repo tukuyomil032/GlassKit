@@ -24,9 +24,10 @@ private struct GlassButtonStyleModifier: ViewModifier {
                     .buttonStyle(GlassPressButtonStyle(prominent: prominent))
                     .menuStyle(GlassPressMenuStyle(prominent: prominent))
             } else if prominent {
-                content.buttonStyle(.glassProminent)
+                // Small system glass buttons are rounded rectangles unless told otherwise.
+                content.buttonStyle(.glassProminent).buttonBorderShape(.capsule)
             } else {
-                content.buttonStyle(.glass)
+                content.buttonStyle(.glass).buttonBorderShape(.capsule)
             }
         } else if prominent {
             content.buttonStyle(.borderedProminent)

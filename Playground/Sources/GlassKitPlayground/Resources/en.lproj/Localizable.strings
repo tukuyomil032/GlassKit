@@ -18,6 +18,8 @@
 "part.buttons" = "Buttons";
 "part.textField" = "Text Field";
 "part.numbers" = "Numbers";
+"part.tilt" = "Tilting Card";
+"part.blur" = "Blur Through a Change";
 "motion.label" = "Motion";
 "motion.media" = "Media bar";
 "motion.files" = "File browser bar";
@@ -106,3 +108,8 @@
 "numbers.value" = "Value";
 "numbers.random" = "Random";
 "numbers.downloading" = "Downloading";
+"tilt.hint" = "Move the pointer over the cards";
+"tilt.detail" = "The side under the pointer sinks.";
+"blur.change" = "Change";
+"blur.short" = "A quarter of a second";
+"blur.held" = "Held for 0.48 seconds";

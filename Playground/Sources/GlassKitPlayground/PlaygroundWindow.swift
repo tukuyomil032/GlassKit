@@ -87,6 +87,8 @@ private struct PlaygroundSample: View {
         case .buttons: ButtonsSample()
         case .textField: TextFieldSample()
         case .numbers: NumbersSample()
+        case .tilt: TiltSample(state: state)
+        case .blur: BlurSample(state: state)
         }
     }
 }

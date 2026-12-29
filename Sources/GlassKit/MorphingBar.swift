@@ -57,10 +57,8 @@ private struct GlassBarButton: View {
         .accessibilityLabel(item.title)
         .onHover { isHovering = $0 }
 
-        // The popover is attached only while open: a popover modifier on a
-        // toolbar item fails AppKit's size check while windows are restored.
-        if let popover = item.popover, popover.isPresented.wrappedValue {
-            button.popover(isPresented: popover.isPresented, arrowEdge: .bottom) { popover.content }
+        if let popover = item.popover {
+            button.glassPopover(isPresented: popover.isPresented) { popover.content }
         } else {
             button
         }

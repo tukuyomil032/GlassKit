@@ -125,6 +125,27 @@ struct WeatherCard: View {
 
 `glassBlurPulse`は、値が変わるたびに0.25秒だけビューをぼかします。中身がすっかり入れ替わり、数字を回しても意味がないときに使います。
 
+時間のかかる変化には、長めのぼかしが合います。`hold`に秒数を渡すと、その間ぼかしたままにします。次の例では、サイドバーが動いてページの幅が変わる間、ページをぼかします。
+
+<!-- snippet: motion-hold -->
+```swift
+struct Library<Sidebar: View, Page: View>: View {
+    @State private var columns = NavigationSplitViewVisibility.all
+    @ViewBuilder let sidebar: Sidebar
+    @ViewBuilder let page: Page
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            sidebar
+        } detail: {
+            page.glassBlurPulse(columns, hold: 0.48)
+        }
+    }
+}
+```
+
+ぼかしている途中でもう一度値が変わると、ぼかしたまま時間を数え直します。ぼかしの強さは`radius`で決めます。
+
 ![ぼけていたラベルが、バックアップが進むにつれてはっきりする](../../images/motion-focus.webp)
 
 <!-- snippet: motion-focus -->

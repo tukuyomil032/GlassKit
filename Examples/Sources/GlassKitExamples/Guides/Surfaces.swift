@@ -63,6 +63,46 @@ struct PlayButton: View {
 }
 // docs:end surface-press
 
+// docs:begin surface-tilt
+struct AlbumCard: View {
+    @State private var isSelected = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Morning Mix", systemImage: "music.note").font(.headline)
+            Text("24 songs, 1 hour 32 minutes").foregroundStyle(.secondary)
+            Button("Play", systemImage: "play.fill") { isSelected = true }
+                .glassButtonStyle(prominent: true)
+        }
+        .padding(18)
+        .glassTilt(in: RoundedRectangle(cornerRadius: 16, style: .continuous), isSelected: isSelected)
+    }
+}
+// docs:end surface-tilt
+
+/// The card in its film. The film's pointer is drawn, so the card is told where it is.
+private struct TiltStage: View {
+    @Environment(Pointer.self) private var pointer: Pointer?
+    @State private var card = CGRect.zero
+
+    var body: some View {
+        TimelineView(.animation) { context in
+            AlbumCard()
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .global)
+                } action: {
+                    card = $0
+                }
+                .environment(\.glassScriptedPointer, pointer.flatMap { place(of: $0.position(at: context.date)) })
+        }
+    }
+
+    private func place(of point: CGPoint) -> UnitPoint? {
+        guard card.contains(point) else { return nil }
+        return UnitPoint(x: (point.x - card.minX) / card.width, y: (point.y - card.minY) / card.height)
+    }
+}
+
 // docs:begin surface-group
 struct MeltingPair: View {
     @State private var isApart = false
@@ -138,6 +178,17 @@ extension Example {
             await hand.wait(0.4)
             await hand.pull("Play", by: CGSize(width: 70, height: 20))
             await hand.wait(0.3)
+            await hand.rest()
+        },
+        Example("surface-tilt", height: 190, duration: 5) {
+            TiltStage()
+        } play: { hand in
+            await hand.wait(0.2)
+            await hand.glide(to: CGPoint(x: 120, y: 45), over: 0.6)
+            await hand.glide(to: CGPoint(x: 315, y: 50), over: 0.9)
+            await hand.glide(to: CGPoint(x: 310, y: 145), over: 0.6)
+            await hand.click("Play", over: 0.8)
+            await hand.wait(0.5)
             await hand.rest()
         },
         Example("surface-group", height: 120, duration: 4) {

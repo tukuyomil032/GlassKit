@@ -100,6 +100,34 @@ struct PlayButton: View {
 | `limits` | A piece inside a frame. It sets how far each edge may move out. By default the sides stop 5 points out. |
 | `ids` | Playing a press from code with `glassScriptedPress`. |
 
+## A card that tilts
+
+![A card tilts toward the pointer and catches the light, and its edge turns blue when Play is clicked](../images/surface-tilt.webp)
+
+<!-- snippet: surface-tilt -->
+```swift
+struct AlbumCard: View {
+    @State private var isSelected = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Morning Mix", systemImage: "music.note").font(.headline)
+            Text("24 songs, 1 hour 32 minutes").foregroundStyle(.secondary)
+            Button("Play", systemImage: "play.fill") { isSelected = true }
+                .glassButtonStyle(prominent: true)
+        }
+        .padding(18)
+        .glassTilt(in: RoundedRectangle(cornerRadius: 16, style: .continuous), isSelected: isSelected)
+    }
+}
+```
+
+- The side under the pointer sinks, up to `degrees` (4 by default), and light falls on the side that comes up.
+- `isSelected` draws the edge in the accent color.
+- Buttons on the card work while it is tilted.
+- The card is drawn, because the system's Liquid Glass stays flat behind a turned view. It looks the same on macOS 15.
+- With Reduce Motion the card stays flat and only the light follows the pointer.
+
 ## Pieces that melt together
 
 ![Two round pieces melt into one, and part again](../images/surface-group.webp)
