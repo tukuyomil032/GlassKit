@@ -40,6 +40,7 @@
         "GlassSurface.swift",
         "GlassGroup.swift",
         "GlassPress.swift",
+        "GlassTilt.swift",
         "GlassStretchShape.swift",
         "GlassBlobs.swift",
         "GlassIdentity.swift"

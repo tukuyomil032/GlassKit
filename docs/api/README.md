@@ -59,7 +59,9 @@
 | [BlobRects](surfaces.md#blobrects) | A list of rectangles SwiftUI can animate: every corner moves on its own spring, so pieces slide, grow, melt and tear in one animation. |
 | [glassSurface(_:interactive:tint:)](surfaces.md#glasssurface_interactivetint) | Puts the view on Liquid Glass, or on material styling on macOS 15 or when fallback is forced. |
 | [glassPressSurface(_:interactive:tint:stretches:ids:tracksPointer:limits:)](surfaces.md#glasspresssurface_interactivetintstretchesidstrackspointerlimits) | Puts the view on glass that swells, glows and stretches while held (GlassKit's motion; see GlassPressStyle). |
+| [glassTilt(degrees:in:isSelected:)](surfaces.md#glasstiltdegreesinisselected) | Puts the view on a card of glass that tilts toward the pointer, up to `degrees` at its edges, and catches the light on the raised side. |
 | [glassPressStyle](surfaces.md#glasspressstyle-1) | How glass inside answers a press. |
+| [glassScriptedPointer](surfaces.md#glassscriptedpointer) | Stands in for the pointer over every `glassTilt` card inside, as a share of the card, for demos and captures. |
 
 ## Motion and feedback
 

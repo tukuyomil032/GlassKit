@@ -328,6 +328,23 @@ Puts the view on glass that swells, glows and stretches while held
 
 Source: [GlassPress.swift](../../Sources/GlassKit/GlassPress.swift)
 
+### glassTilt(degrees:in:isSelected:)
+
+```swift
+@MainActor func glassTilt(
+    degrees: Double = 4,
+    in shape: some InsettableShape,
+    isSelected: Bool = false
+) -> some View
+```
+
+Puts the view on a card of glass that tilts toward the pointer, up to
+`degrees` at its edges, and catches the light on the raised side.
+`isSelected` draws the edge in the accent color. With Reduce Motion the
+card stays flat and only the light follows.
+
+Source: [GlassTilt.swift](../../Sources/GlassKit/GlassTilt.swift)
+
 ## Environment values
 
 ### glassPressStyle
@@ -339,3 +356,14 @@ var glassPressStyle: GlassPressStyle { get set }
 How glass inside answers a press. `.spring` unless set.
 
 Source: [GlassPress.swift](../../Sources/GlassKit/GlassPress.swift)
+
+### glassScriptedPointer
+
+```swift
+var glassScriptedPointer: UnitPoint? { get set }
+```
+
+Stands in for the pointer over every `glassTilt` card inside, as a share
+of the card, for demos and captures. Nil follows the real pointer.
+
+Source: [GlassTilt.swift](../../Sources/GlassKit/GlassTilt.swift)

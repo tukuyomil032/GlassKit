@@ -74,9 +74,9 @@ final class Stage: NSObject, NSApplicationDelegate {
         // Below ordinary windows, so filming does not get in the way.
         let level = NSWindow.Level.normal.rawValue - 20
         let window = makeWindow(frame, level: level)
-        window.contentView = NSHostingView(rootView: root)
-
         let pointer = Pointer(at: CGPoint(x: example.size.width * 0.5, y: example.size.height + 30))
+        window.contentView = NSHostingView(rootView: root.environment(pointer))
+
         let overlay = makeWindow(frame, level: NSWindow.Level.popUpMenu.rawValue + 1)
         overlay.isOpaque = false
         overlay.backgroundColor = .clear
